@@ -1,0 +1,11 @@
+# Managed by Ansible
+[DEFAULT]
+backend = systemd
+banaction = nftables[type=multiport]
+banaction_allports = nftables[type=allports]
+
+[sshd]
+enabled = true
+maxretry = {{ secure_server_ban_after_failures }}
+findtime = 10m
+bantime = {{ secure_server_ban_minutes }}m

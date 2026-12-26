@@ -1,0 +1,14 @@
+# The only user that can log in afterwards
+secure_server_admin_user: deploy
+# At least one key is required: without it, nobody could log in again
+secure_server_admin_public_keys: []
+
+# Open to everyone. SSH is always open, and everything else is closed
+secure_server_allowed_tcp_ports: [80, 443]
+
+# Block an address after this many failed logins
+secure_server_ban_after_failures: 5
+secure_server_ban_minutes: 60
+
+# Some updates only work after a restart. Example: "04:00". Empty means never restart by itself
+secure_server_restart_after_updates_at: ""

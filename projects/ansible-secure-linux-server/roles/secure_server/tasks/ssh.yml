@@ -1,0 +1,23 @@
+# The first value sshd reads wins, so this file must sort before the ones from the image
+- name: Allow keys only, and only for the admin
+  ansible.builtin.template:
+    src: sshd.conf.j2
+    dest: /etc/ssh/sshd_config.d/00-secure.conf
+    owner: root
+    group: root
+    mode: "0600"
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Reload SSH
+
+- name: Read the settings SSH really uses
+  ansible.builtin.command: /usr/sbin/sshd -T -C user={{ secure_server_admin_user }},host=localhost,addr=127.0.0.1
+  register: secure_server_ssh_settings
+  changed_when: false
+
+- name: Fail if another file overrides them
+  ansible.builtin.assert:
+    that:
+      - "'passwordauthentication no' in secure_server_ssh_settings.stdout_lines"
+      - "'permitrootlogin no' in secure_server_ssh_settings.stdout_lines"
+    fail_msg: Another file in /etc/ssh overrides 00-secure.conf
+    quiet: true
