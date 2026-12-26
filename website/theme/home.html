@@ -1,0 +1,62 @@
+{% extends "main.html" %}
+
+{% macro card(url, icon, title, problem, proof, tools) %}
+  <a class="card" href="{{ url }}">
+    <span class="card__icon">{% include ".icons/" ~ icon ~ ".svg" %}</span>
+    <h3>{{ title }}</h3>
+    <p>{{ problem }}</p>
+    <p class="card__proof">{% include ".icons/material/check-circle-outline.svg" %}<span>{{ proof }}</span></p>
+    <p class="card__tools">{{ tools }}</p>
+    <span class="card__more">Read the case study</span>
+  </a>
+{% endmacro %}
+
+{% block tabs %}
+  {{ super() }}
+  <div class="home">
+    <section class="hero">
+      <div class="inner">
+        <h1>DevOps work you can check yourself</h1>
+        <p>Three setups that teams ask for often. Each one runs from a single command or test, and is verified automatically on every change.</p>
+        <div class="actions">
+          <a class="btn btn--primary" href="#case-studies">See the case studies</a>
+          <a class="btn" href="{{ 'projects/' | url }}">All {{ project_count }} projects</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="case-studies">
+      <div class="inner">
+        <h2>Case studies</h2>
+        <div class="cards">
+          {{ card("case-studies/gitops-delivery-kubernetes/", "simple/argo", "GitOps delivery on Kubernetes",
+                  "Releases by hand leave no record and drift from the repository. Here every release is a pull request, and a rollback is a revert.",
+                  "Each change is deployed to a real cluster, then a manual edit must be undone automatically.",
+                  "Argo CD, Helm, GitHub Actions, Trivy") }}
+          {{ card("case-studies/single-server-production-stack/", "material/server", "Web app on one server",
+                  "Many small products do not need Kubernetes. They need HTTPS, a private database and backups that really restore.",
+                  "The test deletes the data on purpose and must get it back from the backup.",
+                  "Docker Compose, Caddy, PostgreSQL") }}
+          {{ card("case-studies/aws-ecs-fargate-terraform/", "simple/terraform", "AWS with Terraform",
+                  "Infrastructure clicked together in a console cannot be reviewed or rebuilt. Here staging and production come from the same code.",
+                  "Plans for both environments are tested and scanned for misconfigurations.",
+                  "Terraform, ECS Fargate, RDS, CloudWatch") }}
+        </div>
+      </div>
+    </section>
+
+    <section class="band band--alt">
+      <div class="inner">
+        <h2>What each case study includes</h2>
+        <dl class="points">
+          <div><dt>The problem first</dt><dd>What usually goes wrong, and what the setup changes.</dd></div>
+          <div><dt>Proof, not claims</dt><dd>Public test runs that anyone can open and repeat.</dd></div>
+          <div><dt>Security checks</dt><dd>Images or infrastructure code scanned before a change is merged.</dd></div>
+          <div><dt>Honest limits</dt><dd>What still has to be added before real production use.</dd></div>
+        </dl>
+      </div>
+    </section>
+  </div>
+{% endblock %}
+
+{% block container %}{% endblock %}
