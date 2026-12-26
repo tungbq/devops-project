@@ -28,7 +28,7 @@ jobs:
         run: ./test.sh
         working-directory: ${{ env.DIR }}
       - name: Pull the scanner
-        run: for i in 1 2 3 4; do docker pull -q "$TRIVY" && exit 0; sleep 10; done; exit 1
+        run: for _ in 1 2 3 4; do docker pull -q "$TRIVY" && exit 0; sleep 10; done; exit 1
       - name: Scan the application image
         run: |
           docker build -t stack-app:ci "$DIR/app"

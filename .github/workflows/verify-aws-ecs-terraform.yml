@@ -33,7 +33,7 @@ jobs:
           terraform validate
           terraform test
       - name: Pull the scanner
-        run: for i in 1 2 3 4; do docker pull -q "$TRIVY" && exit 0; sleep 10; done; exit 1
+        run: for _ in 1 2 3 4; do docker pull -q "$TRIVY" && exit 0; sleep 10; done; exit 1
       - name: Scan for misconfigurations
         run: |
           docker run --rm -v "$PWD/$DIR:/src:ro" "$TRIVY" config --severity HIGH,CRITICAL --exit-code 1 /src

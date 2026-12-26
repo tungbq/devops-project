@@ -37,7 +37,7 @@ The demo deploys from the `main` branch on GitHub. To try your own branch: `REPO
 
 ## Releasing
 
-After a merge to `main`, CI publishes `ghcr.io/<owner>/gitops-demo:<short commit>`. To release it, change `image.tag` in [`chart/values.yaml`](chart/values.yaml) in a pull request. To roll back, revert that pull request.
+Change the code and raise `image.tag` in [`chart/values.yaml`](chart/values.yaml) in the same pull request. After the merge, CI publishes that version once and never overwrites it, and Argo CD rolls it out. Old pods keep serving until the new ones are ready. To roll back, revert the pull request.
 
 ## Before production
 

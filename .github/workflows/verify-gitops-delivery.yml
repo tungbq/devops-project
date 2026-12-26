@@ -30,7 +30,7 @@ jobs:
       - name: Lint the chart
         run: helm lint "$DIR/chart"
       - name: Pull the scanner
-        run: for i in 1 2 3 4; do docker pull -q "$TRIVY" && exit 0; sleep 10; done; exit 1
+        run: for _ in 1 2 3 4; do docker pull -q "$TRIVY" && exit 0; sleep 10; done; exit 1
       - name: Build and scan the image
         run: |
           docker build -t gitops-demo:ci "$DIR"
@@ -66,8 +66,13 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Publish the image
+      - name: Publish the version in the chart, once
         run: |
-          image=ghcr.io/${GITHUB_REPOSITORY_OWNER}/gitops-demo
-          docker build --build-arg APP_VERSION="${GITHUB_SHA::7}" -t "$image:${GITHUB_SHA::7}" -t "$image:latest" "$DIR"
-          docker push --all-tags "$image"
+          version=$(yq .image.tag "$DIR/chart/values.yaml")
+          image=ghcr.io/${GITHUB_REPOSITORY_OWNER}/gitops-demo:$version
+          if docker manifest inspect "$image" >/dev/null 2>&1; then
+            echo "$image is already published"
+            exit 0
+          fi
+          docker build --build-arg APP_VERSION="$version" -t "$image" "$DIR"
+          docker push "$image"
