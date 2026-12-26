@@ -43,8 +43,11 @@ kind load docker-image "$IMAGE" --name "$CLUSTER"
 
 step "Argo CD $ARGOCD_VERSION"
 kubectl create namespace argocd --dry-run=client -o yaml | kubectl apply -f -
-kubectl apply -n argocd --server-side --force-conflicts \
-  -f "https://raw.githubusercontent.com/argoproj/argo-cd/$ARGOCD_VERSION/manifests/install.yaml" >/dev/null
+manifest=$(mktemp)
+trap 'rm -f "$manifest"' EXIT
+curl -fsSL --retry 5 --retry-all-errors -o "$manifest" \
+  "https://raw.githubusercontent.com/argoproj/argo-cd/$ARGOCD_VERSION/manifests/install.yaml"
+kubectl apply -n argocd --server-side --force-conflicts -f "$manifest" >/dev/null
 kubectl -n argocd rollout status deploy/argocd-repo-server --timeout=300s
 kubectl -n argocd rollout status statefulset/argocd-application-controller --timeout=300s
 

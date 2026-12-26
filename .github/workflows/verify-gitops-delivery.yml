@@ -29,6 +29,8 @@ jobs:
         working-directory: ${{ env.DIR }}/app
       - name: Lint the chart
         run: helm lint "$DIR/chart"
+      - name: Pull the scanner
+        run: for i in 1 2 3 4; do docker pull -q "$TRIVY" && exit 0; sleep 10; done; exit 1
       - name: Build and scan the image
         run: |
           docker build -t gitops-demo:ci "$DIR"
