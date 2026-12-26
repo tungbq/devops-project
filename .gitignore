@@ -57,3 +57,5 @@ dist/
 build/
 *.egg-info/
 .pytest_cache/
+website/_site/
+website/__pycache__/
