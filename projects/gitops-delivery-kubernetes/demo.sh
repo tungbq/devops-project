@@ -38,7 +38,7 @@ kind get clusters | grep -qx "$CLUSTER" || kind create cluster --name "$CLUSTER"
 kind export kubeconfig --name "$CLUSTER"
 
 step "Image"
-docker build --build-arg APP_VERSION=demo -t "$IMAGE" .
+docker build --provenance=false --build-arg APP_VERSION=demo -t "$IMAGE" .
 kind load docker-image "$IMAGE" --name "$CLUSTER"
 
 step "Argo CD $ARGOCD_VERSION"
@@ -60,7 +60,7 @@ expect Healthy kubectl -n argocd get application gitops-demo -o 'jsonpath={.stat
 kubectl -n demo rollout status deploy/gitops-demo --timeout=180s
 
 step "The service answers"
-kubectl -n demo run curl --rm -i --restart=Never --image=curlimages/curl:8.11.1 --quiet -- -fsS http://gitops-demo/
+kubectl -n demo exec deploy/gitops-demo -- wget -qO- http://gitops-demo/
 echo
 
 step "Drift: scale by hand to 5 replicas, Argo CD puts back 2"
