@@ -1,0 +1,78 @@
+name: Verify GitOps delivery
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - projects/gitops-delivery-kubernetes/**
+      - .github/workflows/verify-gitops-delivery.yml
+  pull_request:
+    paths:
+      - projects/gitops-delivery-kubernetes/**
+      - .github/workflows/verify-gitops-delivery.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DIR: projects/gitops-delivery-kubernetes
+  TRIVY: aquasec/trivy@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969 # 0.74.0, pinned by digest
+
+jobs:
+  test-and-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Unit tests
+        run: python3 -m unittest -v
+        working-directory: ${{ env.DIR }}/app
+      - name: Lint the chart
+        run: helm lint "$DIR/chart"
+      - name: Pull the scanner
+        run: for _ in 1 2 3 4; do docker pull -q "$TRIVY" && exit 0; sleep 10; done; exit 1
+      - name: Build and scan the image
+        run: |
+          docker build -t gitops-demo:ci "$DIR"
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY" image \
+            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 gitops-demo:ci
+
+  deliver-to-cluster:
+    needs: test-and-scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: helm/kind-action@v1
+        with:
+          install_only: true
+      - name: Argo CD deploys this commit and reverts manual drift
+        run: ./demo.sh
+        working-directory: ${{ env.DIR }}
+        env:
+          REPO_URL: https://github.com/${{ github.event.pull_request.head.repo.full_name || github.repository }}.git
+          REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: deliver-to-cluster
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish the version in the chart, once
+        run: |
+          version=$(yq .image.tag "$DIR/chart/values.yaml")
+          image=ghcr.io/${GITHUB_REPOSITORY_OWNER}/gitops-demo:$version
+          if docker manifest inspect "$image" >/dev/null 2>&1; then
+            echo "$image is already published"
+            exit 0
+          fi
+          docker build --build-arg APP_VERSION="$version" -t "$image" "$DIR"
+          docker push "$image"

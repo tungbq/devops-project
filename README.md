@@ -15,6 +15,14 @@
 
 This is the **third** repo of my DevOps trio repositories: [**tungbq/devops-basics**](https://github.com/tungbq/devops-basics) ↔️ [devops-practice](https://github.com/tungbq/devops-practice) ↔️ [**tungbq/devops-project**](https://github.com/tungbq/devops-project), designed to help you learn, practice, and apply DevOps.
 
+### Start here: projects built like client work 🚀
+
+| Project | What it shows |
+| :-- | :-- |
+| [GitOps delivery on Kubernetes](./projects/gitops-delivery-kubernetes/) | Releases through Git with Argo CD; CI deploys to a real cluster and proves drift is reverted |
+| [Web app on one server](./projects/single-server-production-stack/) | HTTPS, private database, and a backup that CI restores after deleting the data |
+| [AWS web app with Terraform](./projects/aws-ecs-fargate-terraform/) | Staging and production from one codebase, tested without an AWS account |
+
 ### Check out [projects](./projects/) list below 🔥
 
 | ID  | Project                                        | Content                                                                                                | Tags / Area                                         | Status      |
@@ -44,6 +52,9 @@ This is the **third** repo of my DevOps trio repositories: [**tungbq/devops-basi
 | 23  | CI/CD Best Practices — GitHub Actions to Azure Container Apps | [cicd-best-practices-container-apps](./projects/cicd-best-practices-container-apps/)     | `CI/CD` `GitHub Actions` `Azure` `Container Apps` `OIDC` `Terraform` | ✔️ Done     |
 | 24  | Kubernetes Blue-Green Deployment               | [kubernetes-blue-green-deployment](./projects/kubernetes-blue-green-deployment/)                     | `Kubernetes` `Deployment Strategy` `Zero Downtime`     | ✔️ Done     |
 | 25  | Kubernetes Observability Stack                 | [kubernetes-observability-stack](./projects/kubernetes-observability-stack/)                         | `Kubernetes` `Prometheus` `Grafana` `Alertmanager` `Observability` | ✔️ Done     |
+| 26  | GitOps delivery on Kubernetes                  | [gitops-delivery-kubernetes](./projects/gitops-delivery-kubernetes/)                                 | `GitOps` `Argo CD` `Helm` `CI/CD`                     | ✔️ Done     |
+| 27  | Run a web app properly on one server           | [single-server-production-stack](./projects/single-server-production-stack/)                         | `Docker Compose` `Caddy` `PostgreSQL` `Backup`       | ✔️ Done     |
+| 28  | AWS web application with Terraform             | [aws-ecs-fargate-terraform](./projects/aws-ecs-fargate-terraform/)                                   | `Terraform` `AWS` `ECS` `RDS`                        | ✔️ Done     |
 
 ### Explore our upcoming projects by visiting [this link](https://github.com/tungbq/devops-project/issues?q=is%3Aissue+is%3Aopen+label%3Aproject) ⏩
 

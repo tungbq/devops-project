@@ -1,0 +1,14 @@
+# With a real domain in SITE_ADDRESS, Caddy gets and renews the certificate itself
+{$SITE_ADDRESS} {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		-Server
+	}
+	request_body {
+		max_size 16KB
+	}
+	reverse_proxy app:8000
+}
