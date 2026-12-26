@@ -1,0 +1,5 @@
+name            = "web-app"
+environment     = "staging"
+region          = "ap-southeast-1"
+certificate_arn = ""
+alarm_email     = ""
