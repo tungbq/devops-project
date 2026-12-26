@@ -14,6 +14,9 @@ CASE_STUDIES = {
     "gitops-delivery-kubernetes": "verify-gitops-delivery.yml",
     "single-server-production-stack": "verify-single-server-stack.yml",
     "aws-ecs-fargate-terraform": "verify-aws-ecs-terraform.yml",
+    "postgres-zero-downtime-migration": "verify-postgres-migration.yml",
+    "ansible-secure-linux-server": "verify-secure-linux-server.yml",
+    "signed-image-supply-chain": "verify-signed-images.yml",
 }
 
 ROW = re.compile(r"^\| (\d+)\s*\| (.+?)\s*\| \[.+?\]\((.+?)\)\s*\| (.+?)\s*\| (.+?)\s*\|$", re.M)
