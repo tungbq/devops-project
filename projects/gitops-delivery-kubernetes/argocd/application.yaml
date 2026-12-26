@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gitops-demo
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/tungbq/devops-project.git
+    targetRevision: main
+    path: projects/gitops-delivery-kubernetes/chart
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: demo
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true # manual changes in the cluster are reverted to what Git says
+    syncOptions:
+      - CreateNamespace=true

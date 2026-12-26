@@ -1,0 +1,11 @@
+replicaCount: 2
+image:
+  repository: ghcr.io/tungbq/gitops-demo
+  # Promoting a release means changing this tag in a pull request
+  tag: latest
+resources:
+  requests:
+    cpu: 20m
+    memory: 32Mi
+  limits:
+    memory: 64Mi

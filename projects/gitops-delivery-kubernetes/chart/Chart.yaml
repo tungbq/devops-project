@@ -1,0 +1,4 @@
+apiVersion: v2
+name: gitops-demo
+description: Demo service delivered by Argo CD
+version: 0.1.0
