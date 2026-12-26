@@ -61,6 +61,12 @@ variable "db_instance_class" {
   default = "db.t4g.micro"
 }
 
+variable "db_password_version" {
+  description = "Increase by one to set a new database password and restart the app with it"
+  type        = number
+  default     = 1
+}
+
 variable "alarm_email" {
   description = "Address that receives alarms. Empty means no subscription"
   type        = string

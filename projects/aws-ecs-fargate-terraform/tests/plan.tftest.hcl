@@ -59,6 +59,19 @@ run "production_is_redundant_and_protected" {
   }
 }
 
+run "password_change_reaches_database_and_secret_together" {
+  command = plan
+
+  variables {
+    db_password_version = 2
+  }
+
+  assert {
+    condition     = aws_db_instance.main.password_wo_version == 2 && aws_secretsmanager_secret_version.database.secret_string_wo_version == 2
+    error_message = "the database and the secret must change password in the same apply"
+  }
+}
+
 run "production_refuses_plain_http" {
   command = plan
 

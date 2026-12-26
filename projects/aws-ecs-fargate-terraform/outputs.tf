@@ -4,5 +4,5 @@ output "url" {
 
 output "database_secret_arn" {
   description = "Secrets Manager entry holding the database password"
-  value       = aws_db_instance.main.master_user_secret[0].secret_arn
+  value       = aws_secretsmanager_secret.database.arn
 }

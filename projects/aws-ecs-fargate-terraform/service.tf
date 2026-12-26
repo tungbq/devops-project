@@ -33,7 +33,7 @@ resource "aws_iam_role_policy" "read_database_secret" {
     Statement = [{
       Effect   = "Allow"
       Action   = "secretsmanager:GetSecretValue"
-      Resource = aws_db_instance.main.master_user_secret[0].secret_arn
+      Resource = aws_secretsmanager_secret.database.arn
     }]
   })
 }
@@ -75,10 +75,12 @@ resource "aws_ecs_task_definition" "app" {
     environment = [
       { name = "PGHOST", value = aws_db_instance.main.address },
       { name = "PGDATABASE", value = "app" },
+      { name = "PGUSER", value = "app" },
+      # Changes the task definition with the password, so ECS replaces the running tasks
+      { name = "DB_PASSWORD_VERSION", value = tostring(var.db_password_version) },
     ]
     secrets = [
-      { name = "PGUSER", valueFrom = "${aws_db_instance.main.master_user_secret[0].secret_arn}:username::" },
-      { name = "PGPASSWORD", valueFrom = "${aws_db_instance.main.master_user_secret[0].secret_arn}:password::" },
+      { name = "PGPASSWORD", valueFrom = aws_secretsmanager_secret_version.database.secret_arn },
     ]
     logConfiguration = {
       logDriver = "awslogs"
@@ -120,7 +122,13 @@ resource "aws_ecs_service" "app" {
     ignore_changes = [desired_count] # autoscaling owns it after creation
   }
 
-  depends_on = [aws_lb_listener.http]
+  # The target group must be attached to a listener, and the role ready, before tasks start
+  depends_on = [
+    aws_lb_listener.http,
+    aws_lb_listener.https,
+    aws_iam_role_policy_attachment.execution,
+    aws_iam_role_policy.read_database_secret,
+  ]
 }
 
 resource "aws_appautoscaling_target" "app" {

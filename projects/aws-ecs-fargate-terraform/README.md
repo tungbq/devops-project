@@ -10,7 +10,7 @@ Infrastructure clicked together in the console cannot be reviewed or rebuilt, an
 
 - A network in two availability zones with public, private and database tiers
 - ECS Fargate behind a load balancer, autoscaling, with automatic rollback of failed releases
-- Encrypted PostgreSQL on RDS, with the password generated and held in Secrets Manager
+- Encrypted PostgreSQL on RDS, with the password generated during apply, held in Secrets Manager and never written to state
 - Security groups that only allow load balancer to app to database
 - Alarms for server errors, unhealthy tasks and database load
 - Production settings by one variable: a NAT gateway per zone, a standby database, longer backups, deletion protection, and HTTPS required
