@@ -22,6 +22,9 @@ This is the **third** repo of my DevOps trio repositories: [**tungbq/devops-basi
 | [GitOps delivery on Kubernetes](./projects/gitops-delivery-kubernetes/) | Releases through Git with Argo CD; CI deploys to a real cluster and proves drift is reverted |
 | [Web app on one server](./projects/single-server-production-stack/) | HTTPS, private database, and a backup that CI restores after deleting the data |
 | [AWS web app with Terraform](./projects/aws-ecs-fargate-terraform/) | Staging and production from one codebase, tested without an AWS account |
+| [Live PostgreSQL move](./projects/postgres-zero-downtime-migration/) | From version 14 to 18 and back while an app keeps writing, with no write lost |
+| [Secure Linux server](./projects/ansible-secure-linux-server/) | A badly set up server is attacked, secured with Ansible, then attacked again |
+| [Signed container images](./projects/signed-image-supply-chain/) | A cluster that refuses every image the pipeline did not release |
 
 ### Check out [projects](./projects/) list below 🔥
 
@@ -55,6 +58,9 @@ This is the **third** repo of my DevOps trio repositories: [**tungbq/devops-basi
 | 26  | GitOps delivery on Kubernetes                  | [gitops-delivery-kubernetes](./projects/gitops-delivery-kubernetes/)                                 | `GitOps` `Argo CD` `Helm` `CI/CD`                     | ✔️ Done     |
 | 27  | Run a web app properly on one server           | [single-server-production-stack](./projects/single-server-production-stack/)                         | `Docker Compose` `Caddy` `PostgreSQL` `Backup`       | ✔️ Done     |
 | 28  | AWS web application with Terraform             | [aws-ecs-fargate-terraform](./projects/aws-ecs-fargate-terraform/)                                   | `Terraform` `AWS` `ECS` `RDS`                        | ✔️ Done     |
+| 29  | Move a live PostgreSQL database                | [postgres-zero-downtime-migration](./projects/postgres-zero-downtime-migration/)                      | `PostgreSQL` `PgBouncer` `Migration`                 | ✔️ Done     |
+| 30  | Secure a Linux server with Ansible             | [ansible-secure-linux-server](./projects/ansible-secure-linux-server/)                                | `Ansible` `Linux` `Security`                         | ✔️ Done     |
+| 31  | Run only signed container images               | [signed-image-supply-chain](./projects/signed-image-supply-chain/)                                    | `Kubernetes` `Kyverno` `Cosign` `SBOM` `Security`    | ✔️ Done     |
 
 ### Explore our upcoming projects by visiting [this link](https://github.com/tungbq/devops-project/issues?q=is%3Aissue+is%3Aopen+label%3Aproject) ⏩
 
