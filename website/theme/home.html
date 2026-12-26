@@ -17,7 +17,7 @@
     <section class="hero">
       <div class="inner">
         <h1>DevOps work you can check yourself</h1>
-        <p>Three setups that teams ask for often. Each one runs from a single command or test, and is verified automatically on every change.</p>
+        <p>Setups that teams ask for often. Each one runs from a single command or test, and is verified automatically on every change.</p>
         <div class="actions">
           <a class="btn btn--primary" href="#case-studies">See the case studies</a>
           <a class="btn" href="{{ 'projects/' | url }}">All {{ project_count }} projects</a>
@@ -41,6 +41,18 @@
                   "Infrastructure clicked together in a console cannot be reviewed or rebuilt. Here staging and production come from the same code.",
                   "Plans for both environments are tested and scanned for misconfigurations.",
                   "Terraform, ECS Fargate, RDS, CloudWatch") }}
+          {{ card("case-studies/postgres-zero-downtime-migration/", "simple/postgresql", "Live PostgreSQL move",
+                  "Old database versions stop getting fixes, but an upgrade usually means hours offline and no way back.",
+                  "An app keeps writing during three switches, and every confirmed write must still be there.",
+                  "PostgreSQL, PgBouncer, Docker Compose") }}
+          {{ card("case-studies/ansible-secure-linux-server/", "simple/ansible", "Secure Linux server",
+                  "Servers set up in a hurry accept passwords and leave every port open. One playbook closes them without locking you out.",
+                  "A badly set up server is attacked, secured, then attacked again.",
+                  "Ansible, nftables, fail2ban") }}
+          {{ card("case-studies/signed-image-supply-chain/", "material/shield-check", "Signed container images",
+                  "By default a cluster runs any image, and nobody can say what is inside. Here only images from the pipeline can start.",
+                  "The demo tries to sneak in other images, and the cluster must refuse each one.",
+                  "Kyverno, Cosign, Syft, Trivy") }}
         </div>
       </div>
     </section>
@@ -51,7 +63,7 @@
         <dl class="points">
           <div><dt>The problem first</dt><dd>What usually goes wrong, and what the setup changes.</dd></div>
           <div><dt>Proof, not claims</dt><dd>Public test runs that anyone can open and repeat.</dd></div>
-          <div><dt>Security checks</dt><dd>Images or infrastructure code scanned before a change is merged.</dd></div>
+          <div><dt>Security checks</dt><dd>Images and infrastructure code are scanned, and the server setup is attacked, before a change is merged.</dd></div>
           <div><dt>Honest limits</dt><dd>What still has to be added before real production use.</dd></div>
         </dl>
       </div>

@@ -80,3 +80,6 @@ body:has(.home) .md-main__inner { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   .home *, .project { transition: none !important; }
 }
+
+/* Keep short names such as script files in one piece on phones */
+.md-typeset td:first-child code { white-space: nowrap; }

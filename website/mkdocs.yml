@@ -1,6 +1,6 @@
 site_name: DevOps Projects
 site_url: https://devopsproject.tungbq.dev/
-site_description: DevOps case studies you can run and check yourself. GitOps on Kubernetes, a production setup on one server, and AWS with Terraform.
+site_description: DevOps case studies you can run and check yourself. Kubernetes, AWS, Linux servers, database moves and container security.
 repo_url: https://github.com/tungbq/devops-project
 repo_name: tungbq/devops-project
 copyright: Copyright &copy; 2024&ndash;2026 Tung Leo
@@ -53,4 +53,7 @@ nav:
       - GitOps on Kubernetes: case-studies/gitops-delivery-kubernetes.md
       - Web app on one server: case-studies/single-server-production-stack.md
       - AWS with Terraform: case-studies/aws-ecs-fargate-terraform.md
+      - Live PostgreSQL move: case-studies/postgres-zero-downtime-migration.md
+      - Secure Linux server: case-studies/ansible-secure-linux-server.md
+      - Signed container images: case-studies/signed-image-supply-chain.md
   - All projects: projects.md
