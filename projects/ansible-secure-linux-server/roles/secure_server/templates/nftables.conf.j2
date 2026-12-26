@@ -1,0 +1,19 @@
+#!/usr/sbin/nft -f
+# Managed by Ansible. Replaces only its own table, so rules from Docker or fail2ban stay in place.
+table inet secure_server
+delete table inet secure_server
+
+table inet secure_server {
+  chain input {
+    type filter hook input priority filter; policy drop;
+    iif lo accept
+    ct state established,related accept
+    ct state invalid drop
+    ip protocol icmp accept
+    meta l4proto ipv6-icmp accept
+    tcp dport 22 accept
+{% if secure_server_allowed_tcp_ports %}
+    tcp dport { {{ secure_server_allowed_tcp_ports | join(', ') }} } accept
+{% endif %}
+  }
+}

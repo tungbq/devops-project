@@ -1,0 +1,5 @@
+- name: Secure a Linux server
+  hosts: all
+  become: true
+  roles:
+    - secure_server

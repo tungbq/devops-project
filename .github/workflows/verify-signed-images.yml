@@ -1,0 +1,28 @@
+name: Verify signed images
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - projects/signed-image-supply-chain/**
+      - .github/workflows/verify-signed-images.yml
+  pull_request:
+    paths:
+      - projects/signed-image-supply-chain/**
+      - .github/workflows/verify-signed-images.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  refuse-other-images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: helm/kind-action@v1
+        with:
+          install_only: true
+      - name: Release an image, then try to get others in
+        run: ./demo.sh
+        working-directory: projects/signed-image-supply-chain

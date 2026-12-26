@@ -1,0 +1,40 @@
+- name: Create the admin user
+  ansible.builtin.user:
+    name: "{{ secure_server_admin_user }}"
+    shell: /bin/bash
+    groups: sudo
+    append: true
+    password_lock: true
+
+- name: Create the SSH folder
+  ansible.builtin.file:
+    path: "/home/{{ secure_server_admin_user }}/.ssh"
+    state: directory
+    owner: "{{ secure_server_admin_user }}"
+    group: "{{ secure_server_admin_user }}"
+    mode: "0700"
+
+- name: Allow exactly the listed keys
+  ansible.builtin.copy:
+    content: "{{ secure_server_admin_public_keys | join('\n') }}\n"
+    dest: "/home/{{ secure_server_admin_user }}/.ssh/authorized_keys"
+    owner: "{{ secure_server_admin_user }}"
+    group: "{{ secure_server_admin_user }}"
+    mode: "0600"
+
+- name: Let the admin use sudo without a password, because the account has none
+  ansible.builtin.copy:
+    content: "{{ secure_server_admin_user }} ALL=(ALL) NOPASSWD:ALL\n"
+    dest: "/etc/sudoers.d/90-{{ secure_server_admin_user }}"
+    owner: root
+    group: root
+    mode: "0440"
+    validate: visudo -cf %s
+
+# If this fails, the play stops here and the old way in still works
+- name: Prove the admin can log in before closing the old way in
+  ansible.builtin.command: sudo -n true
+  become: false
+  changed_when: false
+  vars:
+    ansible_user: "{{ secure_server_admin_user }}"

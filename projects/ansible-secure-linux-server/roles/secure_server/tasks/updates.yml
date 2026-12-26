@@ -1,0 +1,20 @@
+- name: Install security updates every day
+  ansible.builtin.copy:
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+      APT::Periodic::AutocleanInterval "7";
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Choose whether updates may restart the server
+  ansible.builtin.copy:
+    content: |
+      Unattended-Upgrade::Automatic-Reboot "{{ 'true' if secure_server_restart_after_updates_at else 'false' }}";
+      Unattended-Upgrade::Automatic-Reboot-Time "{{ secure_server_restart_after_updates_at or 'now' }}";
+    dest: /etc/apt/apt.conf.d/52secure-restart
+    owner: root
+    group: root
+    mode: "0644"

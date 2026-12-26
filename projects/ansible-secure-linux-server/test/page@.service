@@ -1,0 +1,8 @@
+[Unit]
+Description=Example page on port %i
+
+[Service]
+ExecStart=/usr/bin/python3 -m http.server %i --directory /srv
+
+[Install]
+WantedBy=multi-user.target

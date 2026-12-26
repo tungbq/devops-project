@@ -1,0 +1,25 @@
+name: Verify secure Linux server
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - projects/ansible-secure-linux-server/**
+      - .github/workflows/verify-secure-linux-server.yml
+  pull_request:
+    paths:
+      - projects/ansible-secure-linux-server/**
+      - .github/workflows/verify-secure-linux-server.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  attack-secure-attack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Attack the server, secure it, and attack it again
+        run: test/run.sh
+        working-directory: projects/ansible-secure-linux-server
