@@ -1,0 +1,34 @@
+name: Verify single-server stack
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - projects/single-server-production-stack/**
+      - .github/workflows/verify-single-server-stack.yml
+  pull_request:
+    paths:
+      - projects/single-server-production-stack/**
+      - .github/workflows/verify-single-server-stack.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DIR: projects/single-server-production-stack
+  TRIVY: aquasec/trivy@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969 # 0.74.0, pinned by digest
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: HTTPS, private database, backup and restore
+        run: ./test.sh
+        working-directory: ${{ env.DIR }}
+      - name: Scan the application image
+        run: |
+          docker build -t stack-app:ci "$DIR/app"
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY" image \
+            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 stack-app:ci
