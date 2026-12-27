@@ -186,7 +186,8 @@ async Task<(long Rows, UInt128 Hash)> Fingerprint(string connection, string tabl
 
 async Task SetWritable(string connection, bool writable)
 {
-    // The change is made from master, because it closes the connections to the database itself
+    // The change is made from master, and waits for connections to the database, so close our own first
+    SqlConnection.ClearAllPools();
     var target = new SqlConnectionStringBuilder(connection);
     var name = target.InitialCatalog.Replace("]", "]]");
     target.InitialCatalog = "master";
