@@ -17,6 +17,7 @@ CASE_STUDIES = {
     "postgres-zero-downtime-migration": "verify-postgres-migration.yml",
     "ansible-secure-linux-server": "verify-secure-linux-server.yml",
     "signed-image-supply-chain": "verify-signed-images.yml",
+    "azure-dotnet-container-apps": "verify-azure-dotnet.yml",
 }
 
 ROW = re.compile(r"^\| (\d+)\s*\| (.+?)\s*\| \[.+?\]\((.+?)\)\s*\| (.+?)\s*\| (.+?)\s*\|$", re.M)

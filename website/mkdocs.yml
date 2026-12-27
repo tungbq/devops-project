@@ -53,6 +53,7 @@ nav:
       - GitOps on Kubernetes: case-studies/gitops-delivery-kubernetes.md
       - Web app on one server: case-studies/single-server-production-stack.md
       - AWS with Terraform: case-studies/aws-ecs-fargate-terraform.md
+      - .NET app to Azure: case-studies/azure-dotnet-container-apps.md
       - Live PostgreSQL move: case-studies/postgres-zero-downtime-migration.md
       - Secure Linux server: case-studies/ansible-secure-linux-server.md
       - Signed container images: case-studies/signed-image-supply-chain.md
