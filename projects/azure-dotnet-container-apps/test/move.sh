@@ -40,9 +40,19 @@ order() { # order <port>, prints the answer and the status code
 app orders-old old 8081
 
 step "The check must refuse a database that depends on another one"
-sql old Orders -Q "CREATE VIEW dbo.Payroll AS SELECT name FROM model.sys.tables"
-if move move; then fail "a blocked move was allowed"; fi
-sql old Orders -Q "DROP VIEW dbo.Payroll"
+refused() { # refused <words the check must print>
+  if move move >"$work/check"; then fail "a blocked move was allowed"; fi
+  cut -c1-160 "$work/check"
+  grep -q "$1" "$work/check" || fail "the check did not explain the problem"
+  if grep -q "Writes paused" "$work/check"; then fail "writes were paused before the problem was found"; fi
+}
+sql old master -Q "CREATE DATABASE Payroll"
+sql old Payroll -Q "CREATE TABLE dbo.Staff (Name nvarchar(100))"
+sql old Orders -Q "CREATE VIEW dbo.StaffNames AS SELECT Name FROM Payroll.dbo.Staff"
+refused "uses another database: dbo.StaffNames -> Payroll"
+sql old Orders -Q "DROP VIEW dbo.StaffNames; EXEC('CREATE VIEW dbo.OtherTables AS SELECT name FROM model.sys.tables')"
+refused "SQL71561" # only Microsoft's tool notices this one
+sql old Orders -Q "DROP VIEW dbo.OtherTables"
 
 step "A move that fails halfway must give the old database back"
 sql new Orders -Q "CREATE LOGIN reader WITH PASSWORD = '$SQL_PASSWORD'; CREATE USER reader; ALTER ROLE db_datareader ADD MEMBER reader"

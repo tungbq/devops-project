@@ -58,7 +58,22 @@ async Task<bool> Check()
         WHERE s.database_name = DB_NAME()
         """);
     foreach (var problem in problems) Console.WriteLine($"  Fix first, it {problem}");
-    Console.WriteLine(problems.Count == 0 ? "Check passed: nothing found that blocks the move" : "Check failed");
+
+    // Microsoft's tool knows the full list of what cannot be moved. Ask it now, while orders still come in
+    var file = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.dacpac");
+    try
+    {
+        await SqlPackage("/Action:Extract", $"/SourceConnectionString:{oldDb}", $"/TargetFile:{file}", "/p:VerifyExtraction=True");
+    }
+    catch (InvalidOperationException)
+    {
+        problems.Add("has parts that cannot be exported");
+    }
+    finally
+    {
+        File.Delete(file);
+    }
+    Console.WriteLine(problems.Count == 0 ? "Check passed: nothing found that blocks the move" : "Check failed, nothing was changed");
     return problems.Count == 0;
 }
 
@@ -87,6 +102,9 @@ async Task<bool> Move(string newDb)
         Console.WriteLine($"Imported after {paused.Elapsed.TotalSeconds:F0} s");
 
         if (!await Same(oldDb, newDb)) throw new InvalidOperationException("The two databases differ");
+
+        // The pause is copied along with the data, so it has to be lifted on the new side
+        await SetWritable(newDb, true);
         Console.WriteLine($"Moved and compared in {paused.Elapsed.TotalSeconds:F0} s. Point the app at the new database now.");
         Console.WriteLine("The old database stays read-only, so no order can land in the wrong place.");
         return true;
@@ -193,11 +211,12 @@ async Task<List<string>> Query(string connection, string sql)
 
 async Task SqlPackage(params string[] arguments)
 {
-    using var process = Process.Start(new ProcessStartInfo("sqlpackage", arguments) { RedirectStandardOutput = true })!;
-    var output = await process.StandardOutput.ReadToEndAsync();
+    using var process = Process.Start(new ProcessStartInfo("sqlpackage", arguments) { RedirectStandardOutput = true, RedirectStandardError = true })!;
+    var output = await Task.WhenAll(process.StandardOutput.ReadToEndAsync(), process.StandardError.ReadToEndAsync());
     await process.WaitForExitAsync();
     if (process.ExitCode == 0) return;
-    Console.WriteLine(output);
+    foreach (var line in string.Concat(output).Split('\n').Where(l => l.Contains("Error") || l.StartsWith("***")))
+        Console.WriteLine($"  {line.Trim()}");
     throw new InvalidOperationException($"sqlpackage stopped with code {process.ExitCode}");
 }
 
