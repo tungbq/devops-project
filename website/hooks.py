@@ -18,6 +18,10 @@ CASE_STUDIES = {
     "ansible-secure-linux-server": "verify-secure-linux-server.yml",
     "signed-image-supply-chain": "verify-signed-images.yml",
     "azure-dotnet-container-apps": "verify-azure-dotnet.yml",
+    "aks-contain-hacked-app": "verify-aks-contain-hacked-app.yml",
+    "azure-sentinel-detections": "verify-sentinel-detections.yml",
+    "azure-service-bus-orders": "verify-service-bus-orders.yml",
+    "azure-region-failover": "verify-region-failover.yml",
 }
 
 ROW = re.compile(r"^\| (\d+)\s*\| (.+?)\s*\| \[.+?\]\((.+?)\)\s*\| (.+?)\s*\| (.+?)\s*\|$", re.M)

@@ -31,7 +31,7 @@
 
 .home .inner { max-width: 61rem; margin: 0 auto; padding: 0 0.8rem; }
 body:has(.home) .md-main__inner { margin: 0; }
-.home h1, .home h2, .home h3, .home p, .home dl, .home dd { margin: 0; }
+.home h1, .home h2, .home h3, .home h4, .home p, .home dl, .home dd { margin: 0; }
 .home a:focus-visible, .project:focus-visible { outline: 2px solid var(--md-accent-fg-color); outline-offset: 2px; }
 
 /* Hero: dark in both themes */
@@ -49,10 +49,12 @@ body:has(.home) .md-main__inner { margin: 0; }
 .band--alt { background: var(--alt); }
 .band h2 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 1.4rem; }
 
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+.home .group { font-size: 1rem; font-weight: 700; margin: 2rem 0 0.8rem; }
+.home h2 + .group { margin-top: 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
 .card { display: flex; flex-direction: column; gap: 0.7rem; padding: 1.3rem; background: var(--surface); border: 1px solid var(--line); border-radius: 0.5rem; transition: border-color 0.18s; }
 .card:hover { border-color: var(--md-accent-fg-color); }
-.card h3 { font-size: 0.95rem; font-weight: 700; }
+.card h4 { font-size: 0.95rem; font-weight: 700; }
 .card p { font-size: 0.78rem; line-height: 1.6; color: var(--muted); }
 .card svg { width: 1.2rem; height: 1.2rem; fill: currentColor; }
 .card__icon { color: var(--md-accent-fg-color); line-height: 0; }

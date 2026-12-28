@@ -26,6 +26,10 @@ This is the **third** repo of my DevOps trio repositories: [**tungbq/devops-basi
 | [Secure Linux server](./projects/ansible-secure-linux-server/) | A badly set up server is attacked, secured with Ansible, then attacked again |
 | [.NET app to Azure](./projects/azure-dotnet-container-apps/) | An app and its SQL Server database move to Azure, with every row compared and a way back |
 | [Signed container images](./projects/signed-image-supply-chain/) | A cluster that refuses every image the pipeline did not release |
+| [Contain a hacked app on AKS](./projects/aks-contain-hacked-app/) | Twelve attacks from inside a hacked app, before and after protection |
+| [Catch a break-in on Azure](./projects/azure-sentinel-detections/) | Microsoft Sentinel rules tested against an attack and against normal work |
+| [Never lose an order](./projects/azure-service-bus-orders/) | Workers are killed in the middle of their work, and every order still arrives once |
+| [Survive losing an Azure region](./projects/azure-region-failover/) | A recovery plan that is practised on every change, with the loss measured |
 
 ### Check out [projects](./projects/) list below 🔥
 
@@ -63,6 +67,10 @@ This is the **third** repo of my DevOps trio repositories: [**tungbq/devops-basi
 | 30  | Secure a Linux server with Ansible             | [ansible-secure-linux-server](./projects/ansible-secure-linux-server/)                                | `Ansible` `Linux` `Security`                         | ✔️ Done     |
 | 31  | Run only signed container images               | [signed-image-supply-chain](./projects/signed-image-supply-chain/)                                    | `Kubernetes` `Kyverno` `Cosign` `SBOM` `Security`    | ✔️ Done     |
 | 32  | Move a .NET app from an old server to Azure    | [azure-dotnet-container-apps](./projects/azure-dotnet-container-apps/)                                | `Azure` `.NET` `SQL Server` `Terraform` `Azure DevOps` | ✔️ Done     |
+| 33  | Contain a hacked app on AKS                    | [aks-contain-hacked-app](./projects/aks-contain-hacked-app/)                                          | `Azure` `AKS` `Kubernetes` `Cilium` `Security`       | ✔️ Done     |
+| 34  | Catch a break-in with Microsoft Sentinel       | [azure-sentinel-detections](./projects/azure-sentinel-detections/)                                    | `Azure` `Microsoft Sentinel` `KQL` `Security`        | ✔️ Done     |
+| 35  | Never lose an order with Azure Service Bus     | [azure-service-bus-orders](./projects/azure-service-bus-orders/)                                      | `Azure` `Service Bus` `Container Apps` `PostgreSQL`  | ✔️ Done     |
+| 36  | Keep an app running when an Azure region fails | [azure-region-failover](./projects/azure-region-failover/)                                            | `Azure` `Front Door` `PostgreSQL` `Disaster Recovery` | ✔️ Done     |
 
 ### Explore our upcoming projects by visiting [this link](https://github.com/tungbq/devops-project/issues?q=is%3Aissue+is%3Aopen+label%3Aproject) ⏩
 
