@@ -1,0 +1,7 @@
+# Kubernetes itself now refuses pods that ask for root, privileges or the node's files
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
