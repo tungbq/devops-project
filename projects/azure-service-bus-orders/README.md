@@ -47,7 +47,7 @@ The test sends 3,000 orders and breaks things while customers keep ordering.
 | 30 orders have a country the invoice system does not know | Set aside with the reason, repaired and finished with one command |
 | 20 messages are not orders at all | Set aside with the reason, the rest goes on |
 
-At the end the test compares every accepted order with the database, the invoices and the sales counter. In a run on 28 December 2026, on an ARM development machine with Azure SQL Edge in place of SQL Server, all 3,001 accepted orders had one invoice each and all 8,997 sold items were counted once.
+At the end the test compares every accepted order with the database, the invoices and the sales counter. In the [run on GitHub on 28 December 2026](https://github.com/tungbq/devops-project/actions/runs/52283677332), all 3,001 accepted orders had one invoice each and all 9,058 sold items were counted once.
 
 ## Try it without an Azure account
 
