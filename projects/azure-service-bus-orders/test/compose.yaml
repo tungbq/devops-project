@@ -1,0 +1,75 @@
+name: busorders
+
+# Fixed key of the emulator, published by Microsoft. It opens nothing else
+x-bus: &bus
+  SERVICE_BUS_CONNECTION: Endpoint=sb://service-bus;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=SAS_KEY_VALUE;UseDevelopmentEmulator=true;
+
+services:
+  service-bus:
+    image: mcr.microsoft.com/azure-messaging/servicebus-emulator:2.0.1@sha256:5a96d893b245031740f7d46e0fe5ff282d24b78c4b7d761dd57590f3f010a9b3
+    environment:
+      ACCEPT_EULA: "Y"
+      SQL_SERVER: service-bus-storage
+      MSSQL_SA_PASSWORD: ${SQL_PASSWORD:?}
+    volumes: ["./service-bus.json:/ServiceBus_Emulator/ConfigFiles/Config.json:ro"]
+    networks: [bus]
+    depends_on: [service-bus-storage]
+
+  # The emulator keeps its messages here
+  service-bus-storage:
+    image: mcr.microsoft.com/mssql/server:2022-CU28-GDR1-ubuntu-22.04@sha256:aa8b3d8c1fcfbc2613c30c9f47df4cdb83cca7d1af3793809be23d9268dc8aff
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SQL_PASSWORD:?}
+    networks: [bus]
+
+  database:
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    environment:
+      POSTGRES_DB: orders
+      POSTGRES_HOST_AUTH_METHOD: trust # reachable only inside this test
+    volumes: ["./roles.sql:/docker-entrypoint-initdb.d/roles.sql:ro"]
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U postgres
+      interval: 2s
+      retries: 30
+
+  # Stand-in for the invoice system of another company
+  invoices:
+    image: busorders-app
+    command: python /test/invoices.py
+    volumes: [".:/test:ro"]
+
+  shop:
+    image: busorders-app
+    build: ${APP_DIR:-../app}
+    environment:
+      <<: *bus
+      DATABASE_URL: postgresql://shop@database/orders
+      LATE_AFTER_SECONDS: 10 # 15 minutes on Azure
+    networks: [default, bus]
+
+  worker:
+    image: busorders-app
+    command: python worker.py
+    environment:
+      <<: *bus
+      DATABASE_URL: postgresql://worker@database/orders
+      INVOICE_URL: http://invoices:8080/invoices
+    networks: [default, bus]
+    deploy:
+      replicas: 3
+
+  # Runs one command and ends: setup, repair, customers and checks
+  tools:
+    image: busorders-app
+    profiles: [tools]
+    environment:
+      <<: *bus
+      DATABASE_URL: postgresql://postgres@database/orders
+      PYTHONPATH: /app # the scripts in /test use the connections of the app
+    volumes: [".:/test:ro"]
+    networks: [default, bus]
+
+networks:
+  bus:

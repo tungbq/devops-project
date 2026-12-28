@@ -1,0 +1,44 @@
+--- a/shop.py
++++ b/shop.py
+@@ -15,6 +15,7 @@
+ 
+ app = Flask(__name__)
+ db = database(max_size=8)
++waiting = []
+ 
+ 
+ # The browser picks the order number once. A double click or a retry sends the same number again
+@@ -30,7 +31,7 @@
+                 (order_id, *order),
+             ).fetchone()
+             if new:
+-                connection.execute("INSERT INTO outbox (order_id) VALUES (%s)", (order_id,))
++                waiting.append(order_id)
+             elif order != connection.execute(
+                 "SELECT product, quantity, country FROM orders WHERE id = %s", (order_id,)
+             ).fetchone():
+@@ -57,17 +58,13 @@
+ 
+     A crash after sending and before the commit sends them again, never zero times.
+     """
+-    with db.connection() as connection:
+-        rows = connection.execute(
+-            "DELETE FROM outbox WHERE order_id IN"
+-            " (SELECT order_id FROM outbox ORDER BY created_at LIMIT 100 FOR UPDATE SKIP LOCKED)"
+-            " RETURNING order_id"
+-        ).fetchall()
+-        if rows:
+-            sender.send_messages([
+-                ServiceBusMessage(json.dumps({"order_id": str(order_id)}), message_id=str(order_id))
+-                for (order_id,) in rows
+-            ])
++    rows = waiting[:100]
++    if rows:
++        sender.send_messages([
++            ServiceBusMessage(json.dumps({"order_id": str(order_id)}), message_id=str(order_id))
++            for order_id in rows
++        ])
++        del waiting[:len(rows)]
+     return len(rows)
+ 
+ 
