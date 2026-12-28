@@ -1,0 +1,57 @@
+name: Verify region failover
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - projects/azure-region-failover/**
+      - .github/workflows/verify-region-failover.yml
+  pull_request:
+    paths:
+      - projects/azure-region-failover/**
+      - .github/workflows/verify-region-failover.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/azure-region-failover
+
+env:
+  TRIVY: aquasec/trivy@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969 # 0.74.0, pinned by digest
+
+jobs:
+  failover:
+    name: Practise the failover
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./test/failover.sh
+
+  infrastructure:
+    name: Infrastructure and scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+      - name: Format, validate and test (no Azure account needed)
+        working-directory: projects/azure-region-failover/terraform
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false
+          terraform validate
+          terraform test
+      - name: Check the scripts
+        run: shellcheck -x failover.sh test/failover.sh test/az
+      - name: Pull the scanner
+        run: for _ in 1 2 3 4; do docker pull -q "$TRIVY" && exit 0; sleep 10; done; exit 1
+      - name: Scan the infrastructure and the app image
+        run: |
+          docker build -q -t failover-app:scan app
+          docker save failover-app:scan -o /tmp/image.tar
+          docker run --rm -v "$PWD:/src:ro" "$TRIVY" config --severity HIGH,CRITICAL --exit-code 1 /src
+          docker run --rm -v /tmp/image.tar:/image.tar:ro "$TRIVY" image --input /image.tar --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1
