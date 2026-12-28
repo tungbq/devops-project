@@ -1,0 +1,64 @@
+# Two "regions" on one machine. They reach each other only through the network "link".
+name: failover
+
+x-database: &database
+  image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+  environment:
+    POSTGRES_DB: orders
+    POSTGRES_PASSWORD: ${DB_PASSWORD:?run test/failover.sh}
+  healthcheck:
+    test: ["CMD", "pg_isready", "-U", "postgres", "-h", "127.0.0.1"]
+    interval: 1s
+    retries: 60
+
+x-app: &app
+  image: failover-app:test
+  dns_opt: ["timeout:1", "attempts:1"] # Docker forgets the name of a stopped database, Azure does not
+
+x-app-settings: &app-settings
+  WRITE_HOST: front
+  IDENTITY_ENDPOINT: http://front:8081/token
+  IDENTITY_HEADER: test
+  IDENTITY_CLIENT_ID: test
+  PGUSER: app
+  PGDATABASE: orders
+
+services:
+  front:
+    image: haproxy:3.4.10-alpine@sha256:eb760ad68bff4bef110822057c299adf13919dcf21bcd4883e16516e8c7f9388
+    environment:
+      APP_PASSWORD: ${APP_PASSWORD:?run test/failover.sh}
+    volumes: ["./front.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro"]
+    ports: ["127.0.0.1::8080", "127.0.0.1::9999"]
+    networks: [public, region-a, region-b]
+    depends_on: [app-a, app-b, db-a, db-b] # it looks up their addresses when it starts
+
+  app-a:
+    <<: *app
+    environment: { <<: *app-settings, REGION: a, READ_HOSTS: "db-a,db-b" }
+    networks: [region-a, link]
+  db-a:
+    <<: *database
+    command: postgres -c wal_keep_size=256MB -c "primary_conninfo=host=db-b user=postgres password=${DB_PASSWORD}"
+    volumes: ["data-a:/var/lib/postgresql"]
+    networks: [region-a, link]
+
+  app-b:
+    <<: *app
+    environment: { <<: *app-settings, REGION: b, READ_HOSTS: "db-b,db-a" }
+    networks: [region-b, link]
+  db-b:
+    <<: *database
+    command: postgres -c wal_keep_size=256MB -c "primary_conninfo=host=db-a user=postgres password=${DB_PASSWORD}"
+    volumes: ["data-b:/var/lib/postgresql"]
+    networks: [region-b, link]
+
+volumes:
+  data-a:
+  data-b:
+
+networks:
+  public:
+  region-a: { internal: true }
+  region-b: { internal: true }
+  link: { internal: true }
