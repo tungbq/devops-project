@@ -1,0 +1,21 @@
+# The same shop, contained. To reuse it, point `resources` to your own app.
+resources:
+  - ../unprotected
+  - network-policies.yaml
+patches:
+  - path: pod-security.yaml
+  - path: hardening.yaml
+    target:
+      kind: Deployment
+  - path: database-user.yaml
+    target:
+      kind: Deployment
+      name: db
+  # The app never talks to Kubernetes, so it gets no permission at all
+  - patch: |
+      $patch: delete
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: RoleBinding
+      metadata:
+        name: shop-edit
+        namespace: shop

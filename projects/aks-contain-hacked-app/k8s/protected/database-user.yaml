@@ -1,0 +1,20 @@
+# The PostgreSQL image has its own user, and writes a socket file next to its data
+- op: replace
+  path: /spec/template/spec/securityContext/runAsUser
+  value: 70
+- op: replace
+  path: /spec/template/spec/securityContext/runAsGroup
+  value: 70
+- op: replace
+  path: /spec/template/spec/securityContext/fsGroup
+  value: 70
+- op: add
+  path: /spec/template/spec/volumes/-
+  value:
+    name: socket
+    emptyDir: {}
+- op: add
+  path: /spec/template/spec/containers/0/volumeMounts/-
+  value:
+    name: socket
+    mountPath: /var/run/postgresql
