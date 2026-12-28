@@ -1,4 +1,5 @@
 # The same shop, contained. To reuse it, point `resources` to your own app.
+# If the app is already running, apply network-policies.yaml on its own first: that locks it in at once.
 resources:
   - ../unprotected
   - network-policies.yaml

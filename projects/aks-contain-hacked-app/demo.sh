@@ -24,6 +24,17 @@ step() { printf '\n==> %s\n' "$*"; }
 fail() { echo "FAILED: $*" >&2; exit 1; }
 k() { kubectl -n shop "$@"; }
 ready() { for name in shop db; do k rollout status "deployment/$name" --timeout=180s >/dev/null; done; }
+# Waits until Cilium itself reports that it filters the traffic of every shop pod, in both directions.
+# Kubernetes cannot tell: it accepts a policy at once, and the network layer applies it a moment later
+enforced() {
+  local pods
+  for _ in {1..60}; do
+    pods=$(kubectl -n kube-system exec ds/cilium -c cilium-agent -- cilium-dbg endpoint list -o jsonpath='{range [*]}{.status.external-identifiers.k8s-namespace} {.status.external-identifiers.k8s-pod-name} {.status.state} {.status.policy.realized.policy-enabled}{"\n"}{end}' | grep '^shop ')
+    if ! grep -qv ' ready both$' <<<"$pods"; then echo "$pods"; return; fi
+    sleep 1
+  done
+  fail "Cilium does not enforce the policies on every pod: $pods"
+}
 # Buys something as a customer, from outside the cluster, and checks that the order was stored
 customer_buys() {
   local before after
@@ -84,10 +95,17 @@ EXPECT=worked leftovers
 [ "$(stolen)" = 1 ] || fail "the attacker's server did not receive the customer data"
 
 step "Contain the shop"
+hacked=$(k get pods -o name)
+# The network rules come first and alone, because they also lock in the pods that are already hacked
+kubectl apply -f k8s/protected/network-policies.yaml
+enforced
 kubectl apply -k k8s/protected
 k delete rolebinding shop-edit
-k delete pod rogue --now
+# A replaced pod may keep running for 30 seconds and can still get requests. Kill the old ones and wait until they are gone
+# shellcheck disable=SC2086 # one name per word
+k delete $hacked --now --ignore-not-found
 ready
+enforced
 customer_buys
 
 step "Hack the shop again: every attack must be blocked"

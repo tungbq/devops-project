@@ -47,6 +47,14 @@ The demo shop has a real hole: text typed on its parcel page is run as a command
 
 One lock can fail, so the demo also tests the next one. A stolen token cannot reach Kubernetes from inside the app and has no permissions elsewhere, and a container with full rights is refused. The other team changed nothing, and its own containers stay unprotected: each namespace needs these rules.
 
+## The order matters
+
+In a real break-in, apply the network rules first, then the other protection, and then kill the old containers instead of waiting for them to stop.
+
+- **Network rules first:** the hacked containers lost the other team's database in less than half a second. When everything was applied at once, they could still reach it for 15 to 31 seconds (three tries each on the local cluster, 28 December 2026).
+- **Kill the old containers:** after an update, a replaced container can run on for 30 seconds and still answer visitors. A break-in lives on in it.
+- **Check that the rules are active:** Kubernetes accepts a rule before the network enforces it, and a container started in between is not protected yet. The demo asks Cilium, and only then attacks again.
+
 ## Try it without an Azure account
 
 Needs Docker, kind, kubectl and Helm. The last line also needs Terraform.
@@ -63,7 +71,7 @@ cd terraform && terraform init -backend=false && terraform test
 2. Store a password: `az keyvault secret set --vault-name <vault> --name db-password --value "$(openssl rand -hex 16)"`.
 3. Replace the words in capitals in [k8s/aks](./k8s/aks) with the Terraform outputs, push your image, and run `kubectl apply -k k8s/aks`.
 
-For your own app, copy [k8s/protected](./k8s/protected) and change the allowed connections. Try it in staging first, because apps often need a path nobody wrote down. Never put the demo shop on the internet.
+For your own app, copy [k8s/protected](./k8s/protected) and change the allowed connections. If the app is already running, apply `network-policies.yaml` first. Try it in staging first, because apps often need a path nobody wrote down. Never put the demo shop on the internet.
 
 ## Status and limits
 
@@ -72,5 +80,4 @@ The attacks run in CI on a local cluster with Kubernetes 1.36 and Cilium 1.19, t
 - **Too many permissions are part of the "before".** The shop could edit its own namespace, a common shortcut. Without that, reading secrets and taking over the server would have failed.
 - **The attacker keeps what the app can use**, here its own orders. DNS stays open too, and can leak data slowly. Closing it needs Advanced Container Networking Services, an AKS option for 0.025 US dollars per server an hour.
 - **This contains an attack, it does not report one.** Defender for Containers adds alerts, for about 7 US dollars per processor core a month (list prices, December 2026).
-- **Allow time after labelling a namespace.** In our test, running apps got new network rules up to 32 seconds later.
 - AKS Automatic answers DNS on another address. Allow it first, as [Microsoft describes](https://learn.microsoft.com/en-us/azure/aks/azure-cni-powered-by-cilium).
