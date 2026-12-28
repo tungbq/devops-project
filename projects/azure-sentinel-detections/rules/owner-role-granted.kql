@@ -1,0 +1,23 @@
+// Someone hands out a role that controls everything, and has not given out roles
+// from this address in the last two weeks.
+// Quiet about admins who do this regularly, and about harmless roles such as Reader.
+let StrongRoles = dynamic([
+    "8e3af657-a8ff-443c-a75c-2fe8c4bcb635", // Owner
+    "18d7d88d-d35e-4fb5-a5c3-7773c20a72d9", // User Access Administrator
+    "f58310d9-a9f6-439a-9e8d-f62e7b41a168"  // Role Based Access Control Administrator
+]);
+// Azure writes several records for one change: the role is in the first, the result in the last
+let RoleChanges = AzureActivity
+    | where OperationNameValue =~ "MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE"
+    | summarize ChangedAt = max(TimeGenerated), Done = countif(ActivityStatusValue in~ ("Success", "Succeeded")) > 0,
+        Details = tostring(make_set(strcat(Properties, tostring(Properties_d)))), Assignment = take_any(_ResourceId)
+        by CorrelationId, Account = tolower(Caller), IPAddress = CallerIpAddress
+    | where Done;
+let RegularAdmins = RoleChanges | where ChangedAt < ago(1d) | distinct Account, IPAddress;
+RoleChanges
+| where ChangedAt > ago(2h) and Details has_any (StrongRoles)
+| join kind=leftanti RegularAdmins on Account, IPAddress
+| summarize GrantedAt = min(ChangedAt), Assignments = make_set(Assignment, 20) by Account, IPAddress
+| extend IsUser = Account has "@"
+| extend AccountName = iff(IsUser, tostring(split(Account, "@")[0]), ""), UPNSuffix = iff(IsUser, tostring(split(Account, "@")[1]), ""),
+    AadUserId = iff(IsUser, "", Account)

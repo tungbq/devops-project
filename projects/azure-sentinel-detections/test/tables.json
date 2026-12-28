@@ -1,0 +1,45 @@
+{
+  "SigninLogs": {
+    "TimeGenerated": "datetime",
+    "SourceSystem": "string",
+    "UserPrincipalName": "string",
+    "IPAddress": "string",
+    "ResultType": "string",
+    "ResultDescription": "string",
+    "AuthenticationRequirement": "string",
+    "AppDisplayName": "string"
+  },
+  "AuditLogs": {
+    "TimeGenerated": "datetime",
+    "SourceSystem": "string",
+    "OperationName": "string",
+    "Category": "string",
+    "Result": "string",
+    "InitiatedBy": "dynamic",
+    "TargetResources": "dynamic"
+  },
+  "AzureActivity": {
+    "TimeGenerated": "datetime",
+    "SourceSystem": "string",
+    "OperationNameValue": "string",
+    "ActivityStatusValue": "string",
+    "CategoryValue": "string",
+    "Caller": "string",
+    "CallerIpAddress": "string",
+    "CorrelationId": "string",
+    "_ResourceId": "string",
+    "Properties": "string",
+    "Properties_d": "dynamic"
+  },
+  "AZKVAuditLogs": {
+    "TimeGenerated": "datetime",
+    "SourceSystem": "string",
+    "OperationName": "string",
+    "ResultType": "string",
+    "HttpStatusCode": "int",
+    "CallerIpAddress": "string",
+    "Identity": "dynamic",
+    "Id": "string",
+    "_ResourceId": "string"
+  }
+}
