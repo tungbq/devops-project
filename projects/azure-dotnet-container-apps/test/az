@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Stands in for the Azure CLI in test/release.sh. Every "revision" is a real container of the app,
+# and "traffic" is a file with the name of the revision that visitors would get.
+set -euo pipefail
+
+echo "$*" >>"$AZ_STATE/calls"
+value() { # the argument after an option
+  local want=$1; shift
+  while [ $# -gt 0 ]; do [ "$1" = "$want" ] && { echo "$2"; return; }; shift; done
+}
+address() { docker port "$1" 8080/tcp 2>/dev/null | head -n 1 || true; }
+name=$(value --name "$@")
+
+case "$*" in
+  "containerapp ingress traffic show"*) cat "$AZ_STATE/traffic" 2>/dev/null || true ;;
+  "containerapp ingress traffic set"*)
+    for pair in "$@"; do [[ $pair == *=100 ]] && echo "${pair%=100}" >"$AZ_STATE/traffic"; done; true ;;
+  "containerapp update"*)
+    docker run -d --name "$name--$(value --revision-suffix "$@")" --network orders-move_default -p 127.0.0.1::8080 \
+      -e "$(value --set-env-vars "$@")" -e ConnectionStrings__Orders="$APP_DB" "$(value --image "$@")" >/dev/null ;;
+  "containerapp revision show"*) address "$(value --revision "$@")" ;;
+  "containerapp revision deactivate"*) docker stop -t 2 "$(value --revision "$@")" >/dev/null ;;
+  "containerapp show"*latestReadyRevisionName*) echo "$name--first" ;;
+  "containerapp show"*ingress.fqdn*)
+    if [ -n "${BREAK_PUBLIC:-}" ]; then echo localhost:1; else address "$(cat "$AZ_STATE/traffic")"; fi ;;
+  *) echo "test/az does not know: $*" >&2; exit 64 ;;
+esac

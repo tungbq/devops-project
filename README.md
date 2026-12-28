@@ -24,6 +24,7 @@ This is the **third** repo of my DevOps trio repositories: [**tungbq/devops-basi
 | [AWS web app with Terraform](./projects/aws-ecs-fargate-terraform/) | Staging and production from one codebase, tested without an AWS account |
 | [Live PostgreSQL move](./projects/postgres-zero-downtime-migration/) | From version 14 to 18 and back while an app keeps writing, with no write lost |
 | [Secure Linux server](./projects/ansible-secure-linux-server/) | A badly set up server is attacked, secured with Ansible, then attacked again |
+| [.NET app to Azure](./projects/azure-dotnet-container-apps/) | An app and its SQL Server database move to Azure, with every row compared and a way back |
 | [Signed container images](./projects/signed-image-supply-chain/) | A cluster that refuses every image the pipeline did not release |
 
 ### Check out [projects](./projects/) list below 🔥
@@ -61,6 +62,7 @@ This is the **third** repo of my DevOps trio repositories: [**tungbq/devops-basi
 | 29  | Move a live PostgreSQL database                | [postgres-zero-downtime-migration](./projects/postgres-zero-downtime-migration/)                      | `PostgreSQL` `PgBouncer` `Migration`                 | ✔️ Done     |
 | 30  | Secure a Linux server with Ansible             | [ansible-secure-linux-server](./projects/ansible-secure-linux-server/)                                | `Ansible` `Linux` `Security`                         | ✔️ Done     |
 | 31  | Run only signed container images               | [signed-image-supply-chain](./projects/signed-image-supply-chain/)                                    | `Kubernetes` `Kyverno` `Cosign` `SBOM` `Security`    | ✔️ Done     |
+| 32  | Move a .NET app from an old server to Azure    | [azure-dotnet-container-apps](./projects/azure-dotnet-container-apps/)                                | `Azure` `.NET` `SQL Server` `Terraform` `Azure DevOps` | ✔️ Done     |
 
 ### Explore our upcoming projects by visiting [this link](https://github.com/tungbq/devops-project/issues?q=is%3Aissue+is%3Aopen+label%3Aproject) ⏩
 

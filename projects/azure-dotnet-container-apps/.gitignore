@@ -1,0 +1,7 @@
+bin/
+obj/
+.terraform/
+.terraform.lock.hcl
+*.tfstate*
+*.tfvars
+*.bacpac
