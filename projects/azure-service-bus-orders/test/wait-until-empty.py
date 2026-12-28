@@ -9,7 +9,8 @@ with database() as db, service_bus() as bus, bus.get_queue_receiver(QUEUE) as qu
     while True:
         with db.connection() as connection:
             (unsent,) = connection.execute("SELECT count(*) FROM outbox").fetchone()
-        if not unsent and not queue.peek_messages():
+        # From the start each time. By itself, peeking goes on after the last message it saw and misses the older ones
+        if not unsent and not queue.peek_messages(sequence_number=1):
             break
         if time.monotonic() > give_up:
             sys.exit("FAILED: the queue is not empty after 5 minutes")
