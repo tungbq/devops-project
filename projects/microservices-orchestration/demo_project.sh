@@ -64,7 +64,9 @@ for i in $(seq 1 15); do
   sleep 2
 done
 
-response=$(curl -sf -X POST http://localhost:8080/orders \
+# Right after the start, order-service may not reach the other services yet
+# and answers 502, so try a few times.
+response=$(curl -sf --retry 5 --retry-delay 3 --retry-all-errors -X POST http://localhost:8080/orders \
   -H "Content-Type: application/json" \
   -d '{"customer": "demo@example.com", "item": "widget", "quantity": 2}')
 echo "$response"
