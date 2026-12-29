@@ -60,7 +60,9 @@ nav:
           - Survive losing a region: case-studies/azure-region-failover.md
           - Never lose an order: case-studies/azure-service-bus-orders.md
           - Live PostgreSQL move: case-studies/postgres-zero-downtime-migration.md
+          - Find why orders fail: case-studies/azure-app-insights-tracing.md
       - Build and release:
+          - Azure foundation: case-studies/azure-landing-zone.md
           - GitOps on Kubernetes: case-studies/gitops-delivery-kubernetes.md
           - AWS with Terraform: case-studies/aws-ecs-fargate-terraform.md
           - Web app on one server: case-studies/single-server-production-stack.md

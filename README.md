@@ -30,6 +30,8 @@ This is the **third** repo of my DevOps trio repositories: [**tungbq/devops-basi
 | [Catch a break-in on Azure](./projects/azure-sentinel-detections/) | Microsoft Sentinel rules tested against an attack and against normal work |
 | [Never lose an order](./projects/azure-service-bus-orders/) | Workers are killed in the middle of their work, and every order still arrives once |
 | [Survive losing an Azure region](./projects/azure-region-failover/) | A recovery plan that is practised on every change, with the loss measured |
+| [Build a safe foundation on Azure](./projects/azure-landing-zone/) | Networks, access, policies and an approved pipeline as code, for about 8 dollars a month |
+| [Find why orders fail](./projects/azure-app-insights-tracing/) | Java and .NET in one trace: four real incidents, and one query that names the cause |
 
 ### Check out [projects](./projects/) list below 🔥
 
@@ -71,6 +73,8 @@ This is the **third** repo of my DevOps trio repositories: [**tungbq/devops-basi
 | 34  | Catch a break-in with Microsoft Sentinel       | [azure-sentinel-detections](./projects/azure-sentinel-detections/)                                    | `Azure` `Microsoft Sentinel` `KQL` `Security`        | ✔️ Done     |
 | 35  | Never lose an order with Azure Service Bus     | [azure-service-bus-orders](./projects/azure-service-bus-orders/)                                      | `Azure` `Service Bus` `Container Apps` `PostgreSQL`  | ✔️ Done     |
 | 36  | Keep an app running when an Azure region fails | [azure-region-failover](./projects/azure-region-failover/)                                            | `Azure` `Front Door` `PostgreSQL` `Disaster Recovery` | ✔️ Done     |
+| 37  | Build a small, safe foundation on Azure        | [azure-landing-zone](./projects/azure-landing-zone/)                                                  | `Azure` `Landing Zone` `Terraform` `Azure DevOps`    | ✔️ Done     |
+| 38  | Find why orders fail, across Java and .NET     | [azure-app-insights-tracing](./projects/azure-app-insights-tracing/)                                  | `Azure` `Application Insights` `OpenTelemetry` `Java` `.NET` | ✔️ Done     |
 
 ### Explore our upcoming projects by visiting [this link](https://github.com/tungbq/devops-project/issues?q=is%3Aissue+is%3Aopen+label%3Aproject) ⏩
 

@@ -65,9 +65,17 @@
                   "Old database versions stop getting fixes, but an upgrade usually means hours offline and no way back.",
                   "An app keeps writing during three switches, and every confirmed write must still be there.",
                   "PostgreSQL, PgBouncer, Docker Compose") }}
+          {{ card("case-studies/azure-app-insights-tracing/", "material/map-marker-path", "Find why orders fail",
+                  "When an order is slow, every team says it is not their system. Here one question names the service and the reason.",
+                  "Four real incidents are caused, and the answer must match what customers saw.",
+                  "Application Insights, OpenTelemetry, Java, .NET, KQL") }}
         </div>
         <h3 class="group">Build and release</h3>
         <div class="cards">
+          {{ card("case-studies/azure-landing-zone/", "material/home-city", "Azure foundation",
+                  "The first app often reaches Azure with everybody as Owner and databases on public addresses. Here networks, access and rules come first.",
+                  "39 realistic mistakes are made one at a time, and the right check must catch each one.",
+                  "Azure, Terraform, Azure DevOps, Azure Policy") }}
           {{ card("case-studies/gitops-delivery-kubernetes/", "simple/argo", "GitOps delivery on Kubernetes",
                   "Releases by hand leave no record and drift from the repository. Here every release is a pull request, and a rollback is a revert.",
                   "Each change is deployed to a real cluster, then a manual edit must be undone automatically.",

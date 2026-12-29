@@ -1,0 +1,33 @@
+// Which system makes orders fail or take too long, and why?
+// One line per cause. Works for every service that sends to this workspace.
+let app = "shop";    // where customers arrive
+let slow = 1000;     // milliseconds. A longer order counts as a problem
+let bad = AppRequests
+    | where AppRoleName == app and (Success == false or DurationMs > slow)
+    | summarize Orders = max(ItemCount), Failed = max(Success == false) by OperationId;
+// Everything that happened during these orders, in any service
+let steps = union
+        (AppRequests | extend Cause = "its own code", IsCall = false),
+        (AppDependencies | extend Cause = tostring(split(Target, " | ")[0]), IsCall = true)
+    | where OperationId in ((bad | project OperationId))
+    | project TimeGenerated, OperationId, Id, ParentId, Service = AppRoleName, Cause, IsCall, DurationMs, Success;
+let inside = steps
+    | summarize InsideMs = sum(DurationMs), InsideFailed = countif(Success == false) by OperationId, Id = ParentId;
+let errors = AppExceptions
+    | summarize Error = take_any(strcat(OuterType, ": ", OuterMessage)) by OperationId, Id = ParentId;
+bad
+| join kind=inner steps on OperationId
+| join kind=leftouter inside on OperationId, Id
+// The first step that failed is the one with no failed step inside it. The slow step is the one that spent
+// the most time itself, without the time it waited for others
+| extend OwnMs = DurationMs - coalesce(InsideMs, 0.0), FailedHere = Success == false and coalesce(InsideFailed, 0) == 0
+| extend Guilt = OwnMs + iff(Failed and FailedHere, 1000000.0, 0.0)
+| summarize arg_max(Guilt, *) by OperationId
+| join kind=leftouter errors on OperationId, Id
+| extend Cause = case(
+    IsCall and Failed, strcat("no good answer from ", Cause),
+    IsCall, strcat("waits for ", Cause),
+    isnotempty(Error), Error,
+    Cause)
+| summarize Orders = sum(Orders), MedianMs = round(percentile(OwnMs, 50)), TimeGenerated = max(TimeGenerated) by Service, Cause
+| order by Orders desc
