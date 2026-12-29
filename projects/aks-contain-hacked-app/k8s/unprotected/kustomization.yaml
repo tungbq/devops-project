@@ -1,0 +1,4 @@
+# The shop as many teams deploy it: it works, and nothing limits what it can reach or do
+resources:
+  - shop.yaml
+  - database.yaml

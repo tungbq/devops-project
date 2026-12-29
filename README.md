@@ -15,6 +15,22 @@
 
 This is the **third** repo of my DevOps trio repositories: [**tungbq/devops-basics**](https://github.com/tungbq/devops-basics) ↔️ [devops-practice](https://github.com/tungbq/devops-practice) ↔️ [**tungbq/devops-project**](https://github.com/tungbq/devops-project), designed to help you learn, practice, and apply DevOps.
 
+### Start here: projects built like client work 🚀
+
+| Project | What it shows |
+| :-- | :-- |
+| [GitOps delivery on Kubernetes](./projects/gitops-delivery-kubernetes/) | Releases through Git with Argo CD; CI deploys to a real cluster and proves drift is reverted |
+| [Web app on one server](./projects/single-server-production-stack/) | HTTPS, private database, and a backup that CI restores after deleting the data |
+| [AWS web app with Terraform](./projects/aws-ecs-fargate-terraform/) | Staging and production from one codebase, tested without an AWS account |
+| [Live PostgreSQL move](./projects/postgres-zero-downtime-migration/) | From version 14 to 18 and back while an app keeps writing, with no write lost |
+| [Secure Linux server](./projects/ansible-secure-linux-server/) | A badly set up server is attacked, secured with Ansible, then attacked again |
+| [.NET app to Azure](./projects/azure-dotnet-container-apps/) | An app and its SQL Server database move to Azure, with every row compared and a way back |
+| [Signed container images](./projects/signed-image-supply-chain/) | A cluster that refuses every image the pipeline did not release |
+| [Contain a hacked app on AKS](./projects/aks-contain-hacked-app/) | Twelve attacks from inside a hacked app, before and after protection |
+| [Catch a break-in on Azure](./projects/azure-sentinel-detections/) | Microsoft Sentinel rules tested against an attack and against normal work |
+| [Never lose an order](./projects/azure-service-bus-orders/) | Workers are killed in the middle of their work, and every order still arrives once |
+| [Survive losing an Azure region](./projects/azure-region-failover/) | A recovery plan that is practised on every change, with the loss measured |
+
 ### Check out [projects](./projects/) list below 🔥
 
 | ID  | Project                                        | Content                                                                                                | Tags / Area                                         | Status      |
@@ -43,7 +59,18 @@ This is the **third** repo of my DevOps trio repositories: [**tungbq/devops-basi
 | 22  | Azure Monitoring & Dashboard (APIM + Container Apps) | [azure-monitoring-dashboard](./projects/azure-monitoring-dashboard/)                            | `Azure` `APIM` `Container Apps` `Monitoring` `Observability` | ✔️ Done     |
 | 23  | CI/CD Best Practices — GitHub Actions to Azure Container Apps | [cicd-best-practices-container-apps](./projects/cicd-best-practices-container-apps/)     | `CI/CD` `GitHub Actions` `Azure` `Container Apps` `OIDC` `Terraform` | ✔️ Done     |
 | 24  | Kubernetes Blue-Green Deployment               | [kubernetes-blue-green-deployment](./projects/kubernetes-blue-green-deployment/)                     | `Kubernetes` `Deployment Strategy` `Zero Downtime`     | ✔️ Done     |
-| 25  | OpenTelemetry via Application Insights — Java and .NET | [opentelemetry-appinsights-demo](./projects/opentelemetry-appinsights-demo/)                  | `OpenTelemetry` `Application Insights` `Java` `.NET` `Distributed Tracing` | ✔️ Done     |
+| 25  | Kubernetes Observability Stack                 | [kubernetes-observability-stack](./projects/kubernetes-observability-stack/)                         | `Kubernetes` `Prometheus` `Grafana` `Alertmanager` `Observability` | ✔️ Done     |
+| 26  | GitOps delivery on Kubernetes                  | [gitops-delivery-kubernetes](./projects/gitops-delivery-kubernetes/)                                 | `GitOps` `Argo CD` `Helm` `CI/CD`                     | ✔️ Done     |
+| 27  | Run a web app properly on one server           | [single-server-production-stack](./projects/single-server-production-stack/)                         | `Docker Compose` `Caddy` `PostgreSQL` `Backup`       | ✔️ Done     |
+| 28  | AWS web application with Terraform             | [aws-ecs-fargate-terraform](./projects/aws-ecs-fargate-terraform/)                                   | `Terraform` `AWS` `ECS` `RDS`                        | ✔️ Done     |
+| 29  | Move a live PostgreSQL database                | [postgres-zero-downtime-migration](./projects/postgres-zero-downtime-migration/)                      | `PostgreSQL` `PgBouncer` `Migration`                 | ✔️ Done     |
+| 30  | Secure a Linux server with Ansible             | [ansible-secure-linux-server](./projects/ansible-secure-linux-server/)                                | `Ansible` `Linux` `Security`                         | ✔️ Done     |
+| 31  | Run only signed container images               | [signed-image-supply-chain](./projects/signed-image-supply-chain/)                                    | `Kubernetes` `Kyverno` `Cosign` `SBOM` `Security`    | ✔️ Done     |
+| 32  | Move a .NET app from an old server to Azure    | [azure-dotnet-container-apps](./projects/azure-dotnet-container-apps/)                                | `Azure` `.NET` `SQL Server` `Terraform` `Azure DevOps` | ✔️ Done     |
+| 33  | Contain a hacked app on AKS                    | [aks-contain-hacked-app](./projects/aks-contain-hacked-app/)                                          | `Azure` `AKS` `Kubernetes` `Cilium` `Security`       | ✔️ Done     |
+| 34  | Catch a break-in with Microsoft Sentinel       | [azure-sentinel-detections](./projects/azure-sentinel-detections/)                                    | `Azure` `Microsoft Sentinel` `KQL` `Security`        | ✔️ Done     |
+| 35  | Never lose an order with Azure Service Bus     | [azure-service-bus-orders](./projects/azure-service-bus-orders/)                                      | `Azure` `Service Bus` `Container Apps` `PostgreSQL`  | ✔️ Done     |
+| 36  | Keep an app running when an Azure region fails | [azure-region-failover](./projects/azure-region-failover/)                                            | `Azure` `Front Door` `PostgreSQL` `Disaster Recovery` | ✔️ Done     |
 
 ### Explore our upcoming projects by visiting [this link](https://github.com/tungbq/devops-project/issues?q=is%3Aissue+is%3Aopen+label%3Aproject) ⏩
 

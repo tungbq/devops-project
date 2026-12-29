@@ -1,0 +1,26 @@
+- name: Stop before anyone is locked out
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['os_family'] == 'Debian'
+      - secure_server_admin_public_keys | length > 0
+    fail_msg: Needs Debian or Ubuntu, and at least one key in secure_server_admin_public_keys
+    quiet: true
+
+- name: Install the packages
+  ansible.builtin.apt:
+    name: [fail2ban, nftables, python3-systemd, sudo, unattended-upgrades]
+    install_recommends: false
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Admin access
+  ansible.builtin.import_tasks: admin.yml
+
+- name: SSH
+  ansible.builtin.import_tasks: ssh.yml
+
+- name: Firewall and login protection
+  ansible.builtin.import_tasks: network.yml
+
+- name: Automatic security updates
+  ansible.builtin.import_tasks: updates.yml

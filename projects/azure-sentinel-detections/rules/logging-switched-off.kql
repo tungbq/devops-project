@@ -1,0 +1,23 @@
+// The diagnostic setting that sends a resource's logs is deleted, and the resource goes on without it.
+// Quiet when the setting is replaced soon after, as Terraform does, or when the resource itself is deleted.
+let Changes = AzureActivity
+    | where ActivityStatusValue in~ ("Success", "Succeeded")
+    | extend Operation = toupper(OperationNameValue), Target = tolower(_ResourceId)
+    | extend Monitored = tostring(split(Target, "/providers/microsoft.insights/diagnosticsettings/")[0]);
+let SwitchedOn = Changes
+    | where Operation == "MICROSOFT.INSIGHTS/DIAGNOSTICSETTINGS/WRITE"
+    | summarize BackOnAt = max(TimeGenerated) by Monitored;
+let DeletedResources = Changes
+    | where Operation endswith "/DELETE" and Target == Monitored
+    | distinct Monitored;
+Changes
+| where Operation == "MICROSOFT.INSIGHTS/DIAGNOSTICSETTINGS/DELETE"
+// Leave time for the replacement to arrive before calling it an attack
+| where TimeGenerated < ago(15m)
+| join kind=leftouter SwitchedOn on Monitored
+| where isnull(BackOnAt) or BackOnAt < TimeGenerated
+| join kind=leftanti DeletedResources on Monitored
+| summarize SwitchedOffAt = min(TimeGenerated), Resources = make_set(Monitored, 50) by Account = tolower(Caller), IPAddress = CallerIpAddress
+| extend IsUser = Account has "@"
+| extend AccountName = iff(IsUser, tostring(split(Account, "@")[0]), ""), UPNSuffix = iff(IsUser, tostring(split(Account, "@")[1]), ""),
+    AadUserId = iff(IsUser, "", Account)

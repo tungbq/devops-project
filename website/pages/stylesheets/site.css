@@ -1,0 +1,87 @@
+/* Slate surfaces with one teal accent. Material sets 1rem = 20px. */
+:root {
+  --md-primary-fg-color: #0f172a;
+  --md-primary-fg-color--light: #1e293b;
+  --md-primary-fg-color--dark: #020617;
+  --md-primary-bg-color: #fff;
+  --md-primary-bg-color--light: rgba(255, 255, 255, 0.75);
+}
+
+[data-md-color-scheme] {
+  --md-typeset-a-color: #0f766e;
+  --md-accent-fg-color: #0f766e;
+  --md-accent-fg-color--transparent: rgba(15, 118, 110, 0.1);
+  --line: #dbe2ea;
+  --muted: #475569;
+  --surface: #fff;
+  --alt: #f1f5f9;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-default-bg-color: #0b1120;
+  --md-code-bg-color: #131c2e;
+  --md-typeset-a-color: #2dd4bf;
+  --md-accent-fg-color: #2dd4bf;
+  --md-accent-fg-color--transparent: rgba(45, 212, 191, 0.12);
+  --line: #263349;
+  --muted: #a3b1c6;
+  --surface: #111a2e;
+  --alt: #0f1729;
+}
+
+.home .inner { max-width: 61rem; margin: 0 auto; padding: 0 0.8rem; }
+body:has(.home) .md-main__inner { margin: 0; }
+.home h1, .home h2, .home h3, .home h4, .home p, .home dl, .home dd { margin: 0; }
+.home a:focus-visible, .project:focus-visible { outline: 2px solid var(--md-accent-fg-color); outline-offset: 2px; }
+
+/* Hero: dark in both themes */
+.hero { background: #0f172a; color: #f8fafc; padding: 3.6rem 0; }
+.hero h1 { font-size: clamp(1.7rem, 5vw, 2.6rem); line-height: 1.15; letter-spacing: -0.02em; font-weight: 700; max-width: 32rem; text-wrap: balance; }
+.hero p { color: #cbd5e1; font-size: 0.95rem; line-height: 1.6; max-width: 33rem; margin-top: 1rem; }
+.hero a:focus-visible { outline-color: #2dd4bf; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.6rem; }
+.btn { display: inline-flex; align-items: center; min-height: 2.2rem; padding: 0 1.1rem; border: 1px solid #475569; border-radius: 0.4rem; color: #f8fafc; font-size: 0.8rem; font-weight: 600; transition: background-color 0.18s, border-color 0.18s; }
+.btn:hover { background: #1e293b; border-color: #64748b; }
+.btn--primary { background: #0f766e; border-color: #0f766e; }
+.btn--primary:hover { background: #115e59; border-color: #115e59; }
+
+.band { padding: 3rem 0; scroll-margin-top: 4.8rem; }
+.band--alt { background: var(--alt); }
+.band h2 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 1.4rem; }
+
+.home .group { font-size: 1rem; font-weight: 700; margin: 2rem 0 0.8rem; }
+.home h2 + .group { margin-top: 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
+.card { display: flex; flex-direction: column; gap: 0.7rem; padding: 1.3rem; background: var(--surface); border: 1px solid var(--line); border-radius: 0.5rem; transition: border-color 0.18s; }
+.card:hover { border-color: var(--md-accent-fg-color); }
+.card h4 { font-size: 0.95rem; font-weight: 700; }
+.card p { font-size: 0.78rem; line-height: 1.6; color: var(--muted); }
+.card svg { width: 1.2rem; height: 1.2rem; fill: currentColor; }
+.card__icon { color: var(--md-accent-fg-color); line-height: 0; }
+.card p.card__proof { display: flex; gap: 0.5rem; color: var(--md-default-fg-color); }
+.card__proof svg { flex: none; width: 1rem !important; height: 1rem !important; margin-top: 0.12rem; color: var(--md-accent-fg-color); }
+.card p.card__tools { font-size: 0.7rem; margin-top: auto; }
+.card__more { color: var(--md-accent-fg-color); font-size: 0.78rem; font-weight: 600; }
+
+.points { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1.4rem; }
+.points dt { font-size: 0.85rem; font-weight: 700; }
+.points dd { font-size: 0.78rem; line-height: 1.6; color: var(--muted); margin-top: 0.3rem !important; }
+
+/* All projects */
+.project-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0.7rem; }
+.md-typeset a.project { display: flex; flex-direction: column; gap: 0.3rem; padding: 0.9rem 1rem; color: var(--md-default-fg-color); border: 1px solid var(--line); border-radius: 0.5rem; transition: border-color 0.18s; }
+.md-typeset a.project:hover { border-color: var(--md-accent-fg-color); }
+.project span { font-size: 0.7rem; color: var(--muted); }
+
+.md-typeset h1 { color: var(--md-default-fg-color); font-weight: 700; letter-spacing: -0.02em; }
+.md-typeset h2 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
+.md-typeset .md-button { margin: 0 0.4rem 0.5rem 0; color: var(--md-typeset-a-color); border: 1px solid currentColor; border-radius: 0.4rem; }
+.md-typeset .md-button--primary { color: #fff; background: #0f766e; border-color: #0f766e; }
+.md-typeset .md-button:is(:hover, :focus) { color: #fff; background: #115e59; border-color: #115e59; }
+
+@media (prefers-reduced-motion: reduce) {
+  .home *, .project { transition: none !important; }
+}
+
+/* Keep short names such as script files in one piece on phones */
+.md-typeset td:first-child code { white-space: nowrap; }

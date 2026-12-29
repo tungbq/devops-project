@@ -1,0 +1,19 @@
+# Reloading keeps the current connection open
+- name: Reload SSH
+  ansible.builtin.systemd_service:
+    name: ssh
+    state: reloaded
+
+- name: Reload the firewall
+  ansible.builtin.systemd_service:
+    name: nftables
+    state: reloaded
+
+- name: Restart fail2ban
+  ansible.builtin.systemd_service:
+    name: fail2ban
+    state: restarted
+
+- name: Apply the network settings
+  ansible.builtin.command: sysctl -p /etc/sysctl.d/90-secure.conf
+  changed_when: true

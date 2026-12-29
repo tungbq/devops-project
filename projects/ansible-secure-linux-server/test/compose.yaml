@@ -1,0 +1,27 @@
+name: ${COMPOSE_PROJECT_NAME:-secure-server-test}
+
+services:
+  server:
+    build: { context: ., dockerfile: server.Dockerfile }
+    # systemd and the firewall need this. The firewall rules stay inside the container's own network
+    privileged: true
+    cgroup: private
+    tmpfs: [/run, /run/lock, /tmp]
+    volumes:
+      - keys:/keys:ro
+
+  control: &control
+    build: { context: ., dockerfile: control.Dockerfile }
+    init: true
+    environment:
+      ANSIBLE_CONFIG: /project/ansible.cfg
+      ANSIBLE_HOST_KEY_CHECKING: "false"
+    volumes:
+      - ..:/project:ro
+      - keys:/keys
+
+  # Another address, so blocking the attacker does not block the admin
+  attacker: *control
+
+volumes:
+  keys:

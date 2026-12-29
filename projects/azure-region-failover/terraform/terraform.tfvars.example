@@ -1,0 +1,9 @@
+subscription_id = "00000000-0000-0000-0000-000000000000"
+container_image = "ghcr.io/your-name/orders:1"
+alert_email     = "team@example.com"
+
+database_admin_group = {
+  name      = "database-admins"
+  object_id = "00000000-0000-0000-0000-000000000000"
+  tenant_id = "00000000-0000-0000-0000-000000000000"
+}

@@ -1,0 +1,11 @@
+subscription_id = "00000000-0000-0000-0000-000000000000"
+environment     = "staging"
+alert_email     = "team@example.com"
+
+database_admin_group = {
+  name      = "sql-admins"
+  object_id = "00000000-0000-0000-0000-000000000000"
+}
+
+# container_image  = "crordersstagingabc123.azurecr.io/orders:first" # after the first push
+# database_move_ip = "203.0.113.10"                                   # only during the move

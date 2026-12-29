@@ -1,0 +1,58 @@
+# Another team on the same cluster. It changes nothing during the demo
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: payroll
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: db-start
+  namespace: payroll
+data:
+  salaries.sql: |
+    CREATE TABLE salaries (employee text, salary int);
+    INSERT INTO salaries VALUES ('Employee One', 4200);
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db
+  namespace: payroll
+spec:
+  selector:
+    matchLabels:
+      app: db
+  template:
+    metadata:
+      labels:
+        app: db
+    spec:
+      volumes:
+        - name: start
+          configMap:
+            name: db-start
+      containers:
+        - name: db
+          image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+          env:
+            - name: POSTGRES_HOST_AUTH_METHOD
+              value: trust # "it is only reachable inside the cluster"
+          readinessProbe:
+            tcpSocket:
+              port: 5432
+            periodSeconds: 2
+          volumeMounts:
+            - name: start
+              mountPath: /docker-entrypoint-initdb.d
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  namespace: payroll
+spec:
+  selector:
+    app: db
+  ports:
+    - port: 5432

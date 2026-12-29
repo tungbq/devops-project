@@ -1,0 +1,11 @@
+replicaCount: 2
+image:
+  repository: ghcr.io/tungbq/gitops-demo
+  # A release is a pull request that raises this version. CI publishes each version once
+  tag: 1.0.0
+resources:
+  requests:
+    cpu: 20m
+    memory: 32Mi
+  limits:
+    memory: 64Mi

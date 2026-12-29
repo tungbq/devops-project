@@ -1,0 +1,5 @@
+subscription_id = "00000000-0000-0000-0000-000000000000"
+environment     = "staging"
+invoice_url     = "https://invoices.example.com/invoices"
+alert_email     = "team@example.com"
+# container_image = "crshopstagingabc123.azurecr.io/orders:1" # set it after the first apply

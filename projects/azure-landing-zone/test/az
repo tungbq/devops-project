@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Stands in for the Azure CLI in test/verify.sh. It knows the answers of a correct landing zone,
+# and gives one wrong answer when BREAK names it. Unknown questions are an error.
+set -euo pipefail
+
+value() { # the argument after an option
+  local want=$1; shift
+  while [ $# -gt 0 ]; do [ "$1" = "$want" ] && { echo "$2"; return; }; shift; done
+}
+broken() { [ "${BREAK:-}" = "$1" ]; }
+spoke=$(jq -c .spokes.app "$AZ_EXPECTED")
+of_spoke() { jq -r ".$1" <<<"$spoke"; }
+
+policy_answer() { # says which policies refuse the resource, by the rules of Microsoft's definitions
+  local names
+  names=$(jq -r --arg here "$(jq -r .location "$AZ_EXPECTED")" '.resourceDetails.resourceContent
+    | (.type | endswith("/resourceGroups")) as $group
+    | [ if $group and .location != $here then "allowed-group-regions" else empty end,
+        if ($group | not) and .location != $here then "allowed-regions" else empty end,
+        if $group and .tags.Project == null then "tag-project" else empty end,
+        if $group and .tags.Environment == null then "tag-environment" else empty end,
+        if .properties.ipConfigurations[0].properties.publicIPAddress.id? then "no-public-ip" else empty end,
+        if (.type | endswith("/storageAccounts")) and .properties.publicNetworkAccess != "Disabled" then "no-public-storage" else empty end,
+        if (.type | endswith("/vaults")) and .properties.publicNetworkAccess != "Disabled" then "no-public-vault" else empty end
+      ] | .[]' <<<"$(value --body "$@")")
+  broken policy-missing && names=$(grep -v no-public-storage <<<"$names" || true)
+  broken policy-refuses-everything && names=allowed-group-regions
+  # A new policy starts to work after some minutes
+  if broken policy-slow && [ "$(grep -c checkPolicyRestrictions "$AZ_CALLS")" -lt 5 ]; then names=""; fi
+  jq -nR --arg effect "$(broken policy-audits && echo Audit || echo Deny)" '{contentEvaluationResult: {policyEvaluations: [inputs | select(. != "") | {
+    evaluationResult: "NonCompliant", effectDetails: {policyEffect: $effect},
+    policyInfo: {policyAssignmentId: "/subscriptions/x/providers/Microsoft.Authorization/policyAssignments/\(.)"}}]}}' <<<"$names"
+}
+
+roles_answer() {
+  local who; who=$(value --assignee-object-id "$@")
+  case "$who" in
+    "$(jq -r .pipeline.plan "$AZ_EXPECTED")") echo Reader; if broken plan-can-write; then echo Contributor; fi ;;
+    "$(jq -r .pipeline.apply "$AZ_EXPECTED")")
+      if [[ "$*" == *condition==null* ]]; then if broken role-limit-missing; then value --scope "$@"; fi; return; fi
+      printf '%s\n' "Role Based Access Control Administrator" Contributor "Resource Policy Contributor"
+      if broken apply-is-owner; then echo Owner; fi ;;
+    "$(of_spoke app_principal_id)") if broken app-can-write; then echo "Key Vault Administrator"; else echo "Key Vault Secrets User"; fi ;;
+  esac
+}
+
+echo "$*" >>"$AZ_CALLS"
+if broken no-rights && [[ "$1" != rest && "$1" != keyvault ]]; then echo "AuthorizationFailed" >&2; exit 1; fi
+
+case "$*" in
+  "keyvault secret list"*)
+    if broken vault-public; then exit 0; fi
+    if broken vault-reached; then echo "(Forbidden) Caller is not authorized. Inner error: ForbiddenByRbac" >&2; exit 1; fi
+    echo '(Forbidden) Public network access is disabled and request is not from a trusted service nor via an approved private link. Inner error: {"code": "ForbiddenByConnection"}' >&2; exit 1 ;;
+  "network private-endpoint show"*ConnectionState*) if broken endpoint-pending; then echo Pending; else echo Approved; fi ;;
+  "network private-endpoint show"*networkInterfaces*) echo /subscriptions/x/networkInterfaces/pe-nic ;;
+  "network nic show"*pe-nic*) echo 10.10.5.4 ;;
+  "network private-dns record-set a show"*) if broken dns-wrong; then echo 10.10.5.9; else echo 10.10.5.4; fi ;;
+  "network private-dns link vnet list"*) if ! broken dns-link-missing; then of_spoke network_id; fi ;;
+  "network vnet peering list"*) if broken peering-one-way; then echo Initiated; else echo Connected; fi ;;
+  "network vnet subnet list"*) if broken subnet-open; then echo workload; fi ;;
+  "network route-table route list"*) if broken route-internet; then echo Internet; else echo None; fi ;;
+  "network public-ip list"*) if broken public-ip; then echo pip-test; fi ;;
+  "role assignment list --all"*) if broken person-has-role; then echo /subscriptions/x/resourceGroups/rg-lz-app; fi ;;
+  "role assignment list"*) roles_answer "$@" ;;
+  "rest --method post"*checkPolicyRestrictions*) policy_answer "$@" ;;
+  "rest --method get"*diagnosticSettings*)
+    if broken log-off; then echo '{"value": []}'; else echo '{"value": [{"properties": {"workspaceId": "/subscriptions/x/workspaces/log"}}]}'; fi ;;
+  "group create"* | "group delete"* | "vm create"* | "vm boot-diagnostics enable"*) ;;
+  "vm boot-diagnostics get-boot-log"*)
+    echo "[   12.3] cloud-init: running"
+    if broken inside-dns; then echo "INSIDE address=20.43.1.7 vault=403 internet=000 END"
+    elif broken inside-internet; then echo "INSIDE address=10.10.5.4 vault=401 internet=200 END"
+    elif ! broken inside-silent; then echo "INSIDE address=10.10.5.4 vault=401 internet=000 END"; fi ;;
+  *) echo "test/az does not know: $*" >&2; exit 64 ;;
+esac

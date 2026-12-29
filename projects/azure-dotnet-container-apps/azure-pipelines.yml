@@ -1,0 +1,110 @@
+# Builds one image, proves it in staging, and after approval runs that same image in production.
+# Setup steps are in the README, under "Deliver with Azure DevOps".
+trigger:
+  branches:
+    include: [main]
+  paths:
+    include: [projects/azure-dotnet-container-apps]
+pr:
+  branches:
+    include: [main]
+  paths:
+    include: [projects/azure-dotnet-container-apps]
+
+pool:
+  vmImage: ubuntu-24.04
+
+variables:
+  project: projects/azure-dotnet-container-apps
+  stagingRegistry: crordersstagingabc123 # Terraform output "registry", without .azurecr.io
+  productionRegistry: crordersproductionabc123
+  trivy: aquasec/trivy@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969 # 0.74.0
+  release: r$(Build.BuildId)
+
+stages:
+  - stage: Image
+    jobs:
+      - job: image
+        steps:
+          - script: docker build --tag orders:$(release) $(project)/app
+            displayName: Compile and build the image
+          - script: |
+              set -euo pipefail
+              docker save orders:$(release) --output image.tar
+              docker run --rm --volume "$PWD/image.tar:/image.tar:ro" $(trivy) image \
+                --input /image.tar --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1
+            displayName: Scan for known vulnerabilities
+          - task: AzureCLI@2
+            name: push
+            displayName: Push
+            condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
+            inputs:
+              azureSubscription: orders-staging
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                set -euo pipefail
+                image=$(stagingRegistry).azurecr.io/orders
+                az acr login --name $(stagingRegistry)
+                docker tag orders:$(release) "$image:$(release)"
+                docker push "$image:$(release)"
+                # From here on the image is named by its content, which cannot change
+                digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$image:$(release)" | cut -d@ -f2)
+                echo "##vso[task.setvariable variable=digest;isOutput=true]$digest"
+
+  - stage: Staging
+    dependsOn: Image
+    condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
+    jobs:
+      - deployment: staging
+        environment: orders-staging
+        variables:
+          digest: $[ stageDependencies.Image.image.outputs['push.digest'] ]
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                - task: AzureCLI@2
+                  displayName: Release to staging
+                  inputs:
+                    azureSubscription: orders-staging
+                    scriptType: bash
+                    scriptLocation: scriptPath
+                    scriptPath: $(project)/release.sh
+                    arguments: >-
+                      rg-orders-staging ca-orders-staging
+                      $(stagingRegistry).azurecr.io/orders@$(digest) $(release)
+
+  - stage: Production
+    dependsOn: [Image, Staging]
+    condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
+    jobs:
+      - deployment: production
+        environment: orders-production # add an approval to this environment in Azure DevOps
+        variables:
+          digest: $[ stageDependencies.Image.image.outputs['push.digest'] ]
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                - task: AzureCLI@2
+                  displayName: Copy the tested image
+                  inputs:
+                    azureSubscription: orders-production
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      az acr import --name $(productionRegistry) --force \
+                        --source $(stagingRegistry).azurecr.io/orders@$(digest) --image orders:$(release)
+                - task: AzureCLI@2
+                  displayName: Release to production
+                  inputs:
+                    azureSubscription: orders-production
+                    scriptType: bash
+                    scriptLocation: scriptPath
+                    scriptPath: $(project)/release.sh
+                    arguments: >-
+                      rg-orders-production ca-orders-production
+                      $(productionRegistry).azurecr.io/orders@$(digest) $(release)

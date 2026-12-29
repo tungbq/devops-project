@@ -1,0 +1,71 @@
+# Applies to every namespace labelled images=signed-only.
+# demo.sh fills in REGISTRY and PUBLIC_KEY.
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: signed-images
+spec:
+  # If Kyverno is down, nothing new starts. The other choice would let unsigned images in
+  failurePolicy: Fail
+  webhookConfiguration:
+    timeoutSeconds: 15
+  validationActions: [Deny]
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        images: signed-only
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods, pods/ephemeralcontainers]
+  matchImageReferences:
+    - glob: "REGISTRY/*"
+  attestors:
+    - name: release
+      cosign:
+        key:
+          data: |
+            PUBLIC_KEY
+        # Signed with our own key, so there is no entry in the public transparency log
+        ctlog:
+          insecureIgnoreTlog: true
+          insecureIgnoreSCT: true
+  attestations:
+    - name: sbom
+      intoto:
+        type: https://cyclonedx.org/bom
+  variables:
+    # Init and debug containers run code too
+    - name: all
+      expression: images.containers + images.initContainers + images.ephemeralContainers
+  validations:
+    - expression: variables.all.map(i, verifyImageSignatures(i, [attestors.release])).all(n, n > 0)
+      message: not signed by the release pipeline
+    - expression: variables.all.map(i, verifyAttestationSignatures(i, attestations.sbom, [attestors.release])).all(n, n > 0)
+      message: no signed SBOM
+---
+# The policy above only looks at images from our registry, so this one refuses all others
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: own-registry-only
+spec:
+  failurePolicy: Fail
+  validationActions: [Deny]
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        images: signed-only
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods, pods/ephemeralcontainers]
+  variables:
+    - name: all
+      expression: >-
+        object.spec.containers + object.spec.?initContainers.orValue([]) + object.spec.?ephemeralContainers.orValue([])
+  validations:
+    - expression: variables.all.all(c, c.image.startsWith('REGISTRY/'))
+      message: images must come from REGISTRY

@@ -1,0 +1,8 @@
+.terraform/
+.terraform.lock.hcl
+*.tfstate*
+tfplan
+terraform.tfvars
+settings.auto.tfvars.json
+/expected.json
+backend.tf.removed

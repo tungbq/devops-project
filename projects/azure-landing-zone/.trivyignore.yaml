@@ -1,0 +1,4 @@
+misconfigurations:
+  - id: AZU-0012
+    paths: [bootstrap/state.tf]
+    statement: Microsoft's build agents have no fixed address. The state opens only with a Microsoft Entra sign-in and a role, storage keys are off

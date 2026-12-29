@@ -1,0 +1,70 @@
+# A practice run of the move: old and new database, the pooler in front of them, and an app that never stops writing.
+name: ${COMPOSE_PROJECT_NAME:-pg-migration}
+
+x-postgres: &postgres
+  environment:
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    APP_PASSWORD: ${APP_PASSWORD:?set APP_PASSWORD}
+    POSTGRES_DB: app
+  # Logical replication needs this setting, and changing it on a live server needs one restart
+  command: ["postgres", "-c", "wal_level=logical"]
+  healthcheck:
+    # Over TCP, because the temporary server that runs the setup scripts only listens on a socket
+    test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "app"]
+    interval: 2s
+    timeout: 3s
+    retries: 30
+
+services:
+  old:
+    <<: *postgres
+    image: postgres:14-alpine
+    volumes:
+      - ./seed.sh:/docker-entrypoint-initdb.d/seed.sh:ro
+      - old-data:/var/lib/postgresql/data
+
+  new:
+    <<: *postgres
+    image: postgres:18-alpine
+    volumes:
+      - new-data:/var/lib/postgresql
+
+  pooler:
+    build: pgbouncer
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      APP_PASSWORD: ${APP_PASSWORD}
+    volumes:
+      - route:/etc/pgbouncer/route
+    depends_on:
+      old: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "6432"]
+      interval: 2s
+      retries: 15
+
+  # Runs the scripts. It has the newest client tools, which can read older servers
+  tools:
+    image: postgres:18-alpine
+    entrypoint: ["sleep", "infinity"]
+    init: true
+    environment:
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGCONNECT_TIMEOUT: "5"
+    volumes:
+      - ./scripts:/scripts:ro
+      - route:/route
+
+  traffic:
+    build: traffic
+    profiles: [traffic]
+    environment:
+      DATABASE_URL: postgresql://app:${APP_PASSWORD}@pooler:6432/app
+    depends_on:
+      pooler: { condition: service_healthy }
+
+volumes:
+  old-data:
+  new-data:
+  route:
