@@ -1,0 +1,81 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: db-start
+  namespace: shop
+data:
+  orders.sql: |
+    CREATE TABLE orders (id serial PRIMARY KEY, customer text NOT NULL);
+    INSERT INTO orders (customer) VALUES ('Customer One'), ('Customer Two');
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: db
+  namespace: shop
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db
+  namespace: shop
+spec:
+  strategy:
+    type: Recreate # two databases must never use the same files
+  selector:
+    matchLabels:
+      app: db
+  template:
+    metadata:
+      labels:
+        app: db
+    spec:
+      serviceAccountName: shop
+      volumes:
+        - name: password
+          secret:
+            secretName: shop
+        - name: data
+          persistentVolumeClaim:
+            claimName: db
+        - name: start
+          configMap:
+            name: db-start
+      containers:
+        - name: db
+          image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+          env:
+            - name: POSTGRES_USER
+              value: shop
+            - name: POSTGRES_PASSWORD_FILE
+              value: /run/secrets/shop/db-password
+          ports:
+            - containerPort: 5432
+          readinessProbe:
+            tcpSocket:
+              port: 5432
+            periodSeconds: 2
+          volumeMounts:
+            - name: password
+              mountPath: /run/secrets/shop
+              readOnly: true
+            - name: data
+              mountPath: /var/lib/postgresql
+            - name: start
+              mountPath: /docker-entrypoint-initdb.d
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  namespace: shop
+spec:
+  selector:
+    app: db
+  ports:
+    - port: 5432

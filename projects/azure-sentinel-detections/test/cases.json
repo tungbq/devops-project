@@ -1,0 +1,25 @@
+{
+  "day": "2026-12-14",
+  "attack": {
+    "password-spray": {"account": "maya@example.com", "address": "203.0.113.50", "at": "09:31"},
+    "app-secret-added": {"account": "maya@example.com", "address": "203.0.113.50", "at": "09:47"},
+    "owner-role-granted": {"account": "maya@example.com", "address": "203.0.113.50", "at": "10:05"},
+    "secrets-mass-read": {"account": "00000000-0000-0000-0000-0000000000b1", "address": "203.0.113.77", "at": "10:20"},
+    "logging-switched-off": {"account": "00000000-0000-0000-0000-0000000000b1", "address": "203.0.113.77", "at": "10:41"}
+  },
+  "mistakes": [
+    {"rule": "password-spray", "mistake": "looks for the wrong error code", "replace": "\"50126\", \"50053\"", "with": "\"50127\""},
+    {"rule": "password-spray", "mistake": "counts people who mistype and then get in", "replace": " and SignedIn == 0", "with": "", "blames": "daniel@example.com"},
+    {"rule": "app-secret-added", "mistake": "misspells the operation", "replace": "secrets management", "with": "secret management"},
+    {"rule": "app-secret-added", "mistake": "forgets who works from where", "replace": "| join kind=leftanti KnownAddresses on Account, IPAddress", "with": "", "blames": "daniel@example.com"},
+    {"rule": "app-secret-added", "mistake": "treats a removed secret as a new one", "replace": "| where array_length(Added) > 0", "with": "", "blames": "daniel@example.com"},
+    {"rule": "owner-role-granted", "mistake": "looks for the wrong status", "replace": "\"Success\", \"Succeeded\"", "with": "\"Completed\""},
+    {"rule": "owner-role-granted", "mistake": "forgets who the regular admins are", "replace": "| join kind=leftanti RegularAdmins on Account, IPAddress", "with": "", "blames": "olga@example.com"},
+    {"rule": "owner-role-granted", "mistake": "reacts to every role", "replace": " and Details has_any (StrongRoles)", "with": "", "blames": "daniel@example.com"},
+    {"rule": "secrets-mass-read", "mistake": "sets the limit too high", "replace": ">= 10", "with": ">= 100"},
+    {"rule": "secrets-mass-read", "mistake": "forgets what is read every night", "replace": "| join kind=leftanti UsualReads on Account, Secret", "with": "", "blames": "00000000-0000-0000-0000-0000000000a1"},
+    {"rule": "logging-switched-off", "mistake": "misspells the operation", "replace": "DIAGNOSTICSETTINGS/DELETE", "with": "DIAGNOSTICSETTING/DELETE"},
+    {"rule": "logging-switched-off", "mistake": "ignores that logging came back", "replace": "| where isnull(BackOnAt) or BackOnAt < TimeGenerated", "with": "", "blames": "00000000-0000-0000-0000-0000000000a1"},
+    {"rule": "logging-switched-off", "mistake": "ignores that the resource is gone", "replace": "| join kind=leftanti DeletedResources on Monitored", "with": "", "blames": "olga@example.com"}
+  ]
+}

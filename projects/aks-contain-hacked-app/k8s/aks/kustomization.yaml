@@ -1,0 +1,21 @@
+# The contained shop on AKS: the password comes from Key Vault, the image from your own registry
+resources:
+  - ../protected
+  - secret-provider.yaml
+images:
+  - name: contain-shop
+    newName: REGISTRY/shop # output "registry"
+    newTag: "1.0"
+patches:
+  - target:
+      kind: Deployment
+    patch: |
+      - op: replace
+        path: /spec/template/spec/volumes/0
+        value:
+          name: password
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: shop

@@ -1,0 +1,47 @@
+{
+  "password-spray": {
+    "title": "Password guessed after many tries",
+    "description": "One address tried passwords on at least 10 accounts and then signed in to one. Reset that password, end its sessions and check what it did next.",
+    "severity": "High",
+    "tactics": ["CredentialAccess", "InitialAccess"],
+    "techniques": ["T1110", "T1078"],
+    "frequency": "PT15M",
+    "period": "PT1H"
+  },
+  "app-secret-added": {
+    "title": "Secret added to an app from a new address",
+    "description": "Someone added a secret to an app registration from an address they had not used before today. Ask the person. If it was not them, remove the secret.",
+    "severity": "Medium",
+    "tactics": ["Persistence"],
+    "techniques": ["T1098"],
+    "frequency": "PT1H",
+    "period": "P14D"
+  },
+  "owner-role-granted": {
+    "title": "Powerful role handed out unexpectedly",
+    "description": "An account that does not normally give out roles from this address granted Owner or a similar role. Remove the role if nobody planned it.",
+    "severity": "High",
+    "tactics": ["PrivilegeEscalation", "Persistence"],
+    "techniques": ["T1098"],
+    "frequency": "PT1H",
+    "period": "P14D"
+  },
+  "secrets-mass-read": {
+    "title": "Many Key Vault secrets read for the first time",
+    "description": "One identity read at least 10 secrets it had not read in the last two weeks. Block the identity and replace every secret on the list.",
+    "severity": "High",
+    "tactics": ["CredentialAccess"],
+    "techniques": ["T1555"],
+    "frequency": "PT1H",
+    "period": "P14D"
+  },
+  "logging-switched-off": {
+    "title": "Logging switched off",
+    "description": "A diagnostic setting was deleted and not replaced, so this resource no longer reports what happens to it. Switch it on again and ask who removed it.",
+    "severity": "High",
+    "tactics": ["DefenseEvasion"],
+    "techniques": ["T1562"],
+    "frequency": "PT15M",
+    "period": "PT1H"
+  }
+}

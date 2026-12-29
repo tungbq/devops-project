@@ -1,0 +1,11 @@
+--- a/worker.py
++++ b/worker.py
+@@ -64,7 +64,7 @@
+ 
+     with db.connection() as connection:  # one transaction
+         first_time = connection.execute(
+-            "UPDATE orders SET invoice = %s, done_at = now() WHERE id = %s AND done_at IS NULL",
++            "UPDATE orders SET invoice = %s, done_at = now() WHERE id = %s",
+             (invoice, order_id),
+         ).rowcount
+         if first_time:

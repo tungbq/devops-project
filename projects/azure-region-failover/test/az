@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Stands in for the Azure CLI in test/failover.sh. The databases, the copying between them and the
+# promotion are real PostgreSQL. Only the steps that Azure does around the promotion are written here.
+set -euo pipefail
+
+echo "$*" >>"$AZ_CALLS"
+value() { # the argument after an option
+  local want=$1; shift
+  while [ $# -gt 0 ]; do [ "$1" = "$want" ] && { echo "$2"; return; }; shift; done
+}
+sql() { docker exec "failover-db-$1-1" psql -U postgres -d orders -Atc "$2"; }
+front() { # sends one command to the proxy that stands in for Front Door and the writer endpoint
+  local address
+  address=$(docker port failover-front-1 9999/tcp | head -n 1)
+  exec 3<>"/dev/tcp/${address%:*}/${address##*:}"
+  echo "$1" >&3
+  cat <&3 >/dev/null
+  exec 3<&-
+}
+reachable() { docker exec failover-front-1 nc -z -w 1 "db-$1" 5432 2>/dev/null; }
+
+name=$(value --name "$@")
+new=${name##*-} # the last letter of the server name is the region
+if [ "$new" = a ]; then old=b; else old=a; fi
+
+case "$*" in
+  "postgres flexible-server show"*"--query state"*)
+    if reachable "$new"; then echo Ready; else echo Inaccessible; fi ;;
+  "postgres flexible-server show"*"--query replicationRole"*)
+    if [ "$(sql "$new" 'SELECT pg_is_in_recovery()')" = t ]; then echo GeoAsyncReplica; else echo Primary; fi ;;
+  "postgres flexible-server show"*"--query replica.replicationState"*)
+    if [ "$(sql "$new" "SELECT count(*) FROM pg_stat_wal_receiver WHERE status = 'streaming'")" = 1 ]; then
+      echo Active
+    else
+      echo Reconfiguring
+    fi ;;
+
+  "postgres flexible-server replica promote"*"--promote-mode switchover --promote-option planned"*)
+    front "set server writer/db-$old state maint"
+    front "shutdown sessions server writer/db-$old"
+    # A normal stop first sends everything to the copy. The file makes the old database start as a copy.
+    docker exec -u postgres "failover-db-$old-1" sh -c "touch \"\$PGDATA/standby.signal\""
+    end=$(sql "$old" 'SELECT pg_current_wal_lsn()')
+    docker stop -t 60 "failover-db-$old-1" >/dev/null
+    [ "$(sql "$new" "SELECT pg_last_wal_receive_lsn() >= '$end'")" = t ] || { echo "the copy is not complete" >&2; exit 1; }
+    sql "$new" 'SELECT pg_promote()' >/dev/null
+    front "set server writer/db-$new state ready"
+    docker start "failover-db-$old-1" >/dev/null ;;
+  "postgres flexible-server replica promote"*"--promote-mode switchover --promote-option forced"*)
+    sql "$new" 'SELECT pg_promote()' >/dev/null
+    front "set server writer/db-$old state maint"
+    front "set server writer/db-$new state ready" ;;
+
+  "afd origin update"*"--enabled-state Enabled"*) front "set server visitors/$(value --origin-name "$@") state ready" ;;
+  "afd origin update"*"--enabled-state Disabled"*) front "set server visitors/$(value --origin-name "$@") state maint" ;;
+  *) echo "test/az does not know: $*" >&2; exit 64 ;;
+esac

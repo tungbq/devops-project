@@ -1,0 +1,4 @@
+misconfigurations:
+  - id: DS-0002
+    paths: [app/Dockerfile]
+    statement: The image starts as root on purpose, to show that the cluster refuses it

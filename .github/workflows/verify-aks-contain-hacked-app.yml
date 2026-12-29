@@ -1,0 +1,64 @@
+name: Verify AKS contain a hacked app
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - projects/aks-contain-hacked-app/**
+      - .github/workflows/verify-aks-contain-hacked-app.yml
+  pull_request:
+    paths:
+      - projects/aks-contain-hacked-app/**
+      - .github/workflows/verify-aks-contain-hacked-app.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/aks-contain-hacked-app
+
+env:
+  TRIVY: aquasec/trivy@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969 # 0.74.0, pinned by digest
+
+jobs:
+  demo:
+    name: Hack, contain, hack again
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: helm/kind-action@v1
+        with:
+          install_only: true
+      - run: ./demo.sh
+
+  infrastructure:
+    name: Infrastructure, manifests and scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+      - name: Format, validate and test (no Azure account needed)
+        working-directory: projects/aks-contain-hacked-app/terraform
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false
+          terraform validate
+          terraform test
+      - name: Check the scripts
+        run: shellcheck -x demo.sh test/*.sh
+      - name: Pull the scanner
+        run: for _ in 1 2 3 4; do docker pull -q "$TRIVY" && exit 0; sleep 10; done; exit 1
+      - name: Scan the infrastructure, the protected manifests and the app image
+        run: |
+          mkdir /tmp/scan
+          cp -r terraform app /tmp/scan
+          kubectl kustomize k8s/aks > /tmp/scan/shop.yaml
+          docker build -q -t contain-shop:scan app
+          docker save contain-shop:scan -o /tmp/image.tar
+          docker run --rm -v /tmp/scan:/src:ro -v "$PWD/.trivyignore.yaml:/ignore.yaml:ro" "$TRIVY" config \
+            --ignorefile /ignore.yaml --severity HIGH,CRITICAL --exit-code 1 /src
+          docker run --rm -v /tmp/image.tar:/image.tar:ro "$TRIVY" image --input /image.tar --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1
