@@ -17,25 +17,24 @@ The first app often goes to Azure in a hurry. Everybody is Owner, databases have
 - A script that asks the real Azure whether all of this is true, and one command that removes everything
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph DevOps[Azure DevOps]
-    PR[Pull request<br/>review and checks] --> Plan --> OK{Approval} --> Apply
+    direction LR
+    PR[Pull request<br/>review and checks] --> Plan[Plan<br/>can only read] --> OK{Approval} --> Apply[Apply<br/>may change Azure]
   end
   subgraph Platform[Platform subscription]
-    Hub[Hub network] --- DNS[Private DNS]
+    Hub[Hub network]
+    DNS[Private DNS]
     Logs[Log Analytics]
     State[(Terraform state)]
   end
-  subgraph Workload[Workload subscription]
-    subgraph Spoke[One spoke per team]
-      Apps[Subnet for apps] --> PE[Private endpoint] --> KV[Key vault]
-    end
+  subgraph Workload[Workload subscription, one spoke per team]
+    Apps[Subnet for apps] --> PE[Private endpoint] --> KV[Key vault]
   end
-  Plan -.->|identity that only reads| Platform
-  Apply -->|identity that may change| Platform & Workload
-  Hub <-->|peering| Spoke
-  KV --> Logs
-  Policies[Azure Policy and budget] -.-> Platform & Workload
+  DevOps -->|sign-in without a secret| Platform
+  Hub <-->|peering| Apps
+  DNS -.->|private address| PE
+  KV -.->|who read what| Logs
 ```
 
 Both subscriptions can be the same one. That is the default, so a trial needs only one.
