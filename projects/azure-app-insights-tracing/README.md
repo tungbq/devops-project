@@ -44,9 +44,9 @@ The shop sends a small header (`traceparent`) with every call. The next service 
 | The stock service is down | Every order fails | `shop`: no good answer from `stock` |
 | Nothing | Nothing | No answer, so no false alarm |
 
-The number of orders in the answer must match what the customers themselves counted.
+In these runs every trace is kept, and the number of orders in the answer must match what the customers counted themselves.
 
-## Six mistakes that make tracing useless
+## Five mistakes that make tracing useless
 
 Each one is easy to make and hard to see. The test makes them one at a time, and must notice the wrong answer.
 
@@ -54,8 +54,7 @@ Each one is easy to make and hard to see. The test makes them one at a time, and
 | :-- | :-- |
 | A proxy between the services drops the header | The trace ends there, and the proxy is blamed for a slow database |
 | Tracing for PostgreSQL is not switched on | A slow database looks like slow code. Microsoft's package covers SQL Server, but not PostgreSQL |
-| The .NET app has no exception handler | You learn that a request failed, but not why |
-| Microsoft's .NET package is used as it comes | It loses the errors of every request that comes from Java |
+| Microsoft's .NET package is used as it comes | It loses the errors of every request that comes from Java. You learn that it failed, but not why |
 | Each service decides by itself which traces to keep | Traces with missing parts, which still cost money |
 | A log line contains the customer's email address | Personal data ends up in one more system |
 
@@ -69,7 +68,7 @@ Needs Docker. A small stand-in takes the place of Azure and records exactly what
 mkdir data
 ./test/record.sh data          # causes the incidents, takes a few minutes
 ./test/check.sh data           # asks what went wrong, and compares
-./test/without.sh java-errors  # one of the six mistakes, which must be noticed
+./test/without.sh java-errors  # one of the five mistakes, which must be noticed
 cd terraform && terraform init -backend=false && terraform test
 ```
 
@@ -98,7 +97,7 @@ This is an estimate: Azure stores a few more columns than the agents send. Price
 
 The incidents run in CI with Microsoft's real agents and the real query engine. It has **not run on a live Azure account** yet. The stand-in puts the telemetry into tables the way Microsoft documents them, so small differences are possible, and the email itself is not tested.
 
-- With many orders, the Java agent keeps about five traces a second. The question corrects its numbers for that, but a rare problem can be missed. Raise the limit if every order matters.
+- With many orders, the Java agent keeps about five traces a second. The question then estimates the number of orders, which was up to 23% off in our runs, and a rare problem can be missed. Raise the limit if every order matters.
 - Count orders in the first service. The services behind it do not know how many traces were dropped.
 - The question looks at the shop's requests. A job that runs at night needs its own question.
 - Every service must send to the same workspace, also those of other teams.

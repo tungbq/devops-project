@@ -19,9 +19,7 @@ builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning); // errors, 
 var connections = new NpgsqlDataSourceBuilder(builder.Configuration["DATABASE"]);
 connections.ConfigureTracing(tracing => tracing.EnableFirstResponseEvent(false)); // one more item to pay for with every query
 builder.Services.AddSingleton(connections.Build());
-builder.Services.AddProblemDetails();
 var app = builder.Build();
-app.UseExceptionHandler(); // without it, Azure learns that a request failed, but not the error message
 
 app.MapPost("/stock/{product}/take", async (string product, NpgsqlDataSource database) =>
 {

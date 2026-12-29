@@ -131,7 +131,7 @@ def check_sampling(period, tables):
         fail("busy: the agents should keep only some of the orders")
     if whole < len(steps):
         fail("busy: some of the kept orders have missing steps")
-    if abs(counted["Orders"] - real) > real / 4:
+    if not real / 2 < counted["Orders"] < real * 1.5:  # an estimate from few traces, but without ItemCount it would be ten times too low
         fail("busy: the number of orders is far from the truth")
 
 

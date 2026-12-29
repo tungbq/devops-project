@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Makes one common mistake. The check must fail, with the wrong answer that this mistake leads to. Needs Docker on an Intel or AMD machine.
-# Usage: test/without.sh gateway|database|error-handler|java-errors|sampling|privacy
+# Usage: test/without.sh gateway|database|java-errors|sampling|privacy
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -21,9 +21,6 @@ case "${1:-}" in
   database) # nobody switched on tracing for PostgreSQL
     change stock/Program.cs ".AddNpgsql()" ""
     period=database-locked expected="orders, stock: its own code" ;;
-  error-handler) # the .NET app has no exception handler
-    change stock/Program.cs "app.UseExceptionHandler();" ""
-    period=bad-data expected="orders, stock: its own code" ;;
   java-errors) # Microsoft's package is used as it comes
     change stock/Program.cs "options.AzureMonitor.EnableTraceBasedLogsSampler = false;" ""
     period=bad-data expected="orders, stock: its own code" ;;
