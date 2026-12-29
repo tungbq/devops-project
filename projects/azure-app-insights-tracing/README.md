@@ -46,19 +46,20 @@ The shop sends a small header (`traceparent`) with every call. The next service 
 
 The number of orders in the answer must match what the customers themselves counted.
 
-## Five mistakes that make tracing useless
+## Six mistakes that make tracing useless
 
-Each one is easy to make and hard to see. The test makes them one at a time, and must notice.
+Each one is easy to make and hard to see. The test makes them one at a time, and must notice the wrong answer.
 
 | Mistake | What happens |
 | :-- | :-- |
-| A proxy between the services drops the header | The trace ends there, and the wrong system is blamed |
-| Database tracing is not switched on | A slow database looks like slow code. Microsoft's package covers SQL Server, but not PostgreSQL |
-| The .NET app has no exception handler | Azure learns that a request failed, but not why |
+| A proxy between the services drops the header | The trace ends there, and the proxy is blamed for a slow database |
+| Tracing for PostgreSQL is not switched on | A slow database looks like slow code. Microsoft's package covers SQL Server, but not PostgreSQL |
+| The .NET app has no exception handler | You learn that a request failed, but not why |
+| Microsoft's .NET package is used as it comes | It loses the errors of every request that comes from Java |
 | Each service decides by itself which traces to keep | Traces with missing parts, which still cost money |
-| A log line contains the customer's email address | Personal data in the logs of a second system |
+| A log line contains the customer's email address | Personal data ends up in one more system |
 
-The fourth one is real: with its default settings, version 1.2.0 of Microsoft's .NET package kept every trace in our test, also those the shop had dropped.
+Two of them are faults in the current .NET package (1.2.0), and this test ran into both. Java marks its traces with a newer code that the package does not know, so it [drops the errors](https://github.com/Azure/azure-sdk-for-net/issues/65038). And its settings for keeping fewer traces [have no effect](https://github.com/microsoft/opentelemetry-distro-dotnet/issues/187). Microsoft has fixed both, but not yet in a stable version. [Program.cs](./stock/Program.cs) works around them.
 
 ## Try it without an Azure account
 
@@ -68,7 +69,7 @@ Needs Docker. A small stand-in takes the place of Azure and records exactly what
 mkdir data
 ./test/record.sh data          # causes the incidents, takes a few minutes
 ./test/check.sh data           # asks what went wrong, and compares
-./test/without.sh sampling     # one of the five mistakes must be noticed
+./test/without.sh java-errors  # one of the six mistakes, which must be noticed
 cd terraform && terraform init -backend=false && terraform test
 ```
 
@@ -81,7 +82,17 @@ cd terraform && terraform init -backend=false && terraform test
 
 ## What it costs
 
-COST
+You pay for the amount of data. In our test, an order that works sends about 4 KB, and one that fails about 14 KB.
+
+| Orders a month | Data | Price |
+| --: | --: | --: |
+| 1 million | about 4 GB | 0 USD, the first 5 GB are free |
+| 10 million | about 43 GB | about 114 USD if every trace is kept |
+| Any number, with the daily limit of 1 GB set here | at most 31 GB | at most 78 USD |
+
+The two alerts cost about 2 USD a month. Every further cause that the first alert finds can add a little.
+
+This is an estimate: Azure stores a few more columns than the agents send. Prices are for Southeast Asia, from the [Azure Retail Prices API](https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices), read on 29 December 2026.
 
 ## Status and limits
 

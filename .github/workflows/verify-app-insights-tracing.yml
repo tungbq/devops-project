@@ -39,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mistake: [gateway, database, error-message, sampling, privacy]
+        mistake: [gateway, database, error-handler, java-errors, sampling, privacy]
     steps:
       - uses: actions/checkout@v7
       - run: ./test/without.sh ${{ matrix.mistake }}

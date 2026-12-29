@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Makes one common mistake and expects the check to notice it. Needs Docker on an Intel or AMD machine.
-# Usage: test/without.sh gateway|database|error-message|sampling|privacy
+# Makes one common mistake. The check must fail, with the wrong answer that this mistake leads to. Needs Docker on an Intel or AMD machine.
+# Usage: test/without.sh gateway|database|error-handler|java-errors|sampling|privacy
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -17,13 +17,16 @@ change() { # <file> <text to find> <replacement>
 case "${1:-}" in
   gateway) # a proxy between the services drops the header "traceparent"
     export STOCK_URL=http://gateway:8080 COMPOSE_PROFILES=gateway
-    period=database-locked expected="the query must blame only stock: waits for database" ;;
+    period=database-locked expected="orders, shop: waits for gateway:8080" ;;
   database) # nobody switched on tracing for PostgreSQL
     change stock/Program.cs ".AddNpgsql()" ""
-    period=database-locked expected="the query must blame only stock: waits for database" ;;
-  error-message) # the .NET app has no exception handler
+    period=database-locked expected="orders, stock: its own code" ;;
+  error-handler) # the .NET app has no exception handler
     change stock/Program.cs "app.UseExceptionHandler();" ""
-    period=bad-data expected="the query must blame only stock: System.InvalidCastException" ;;
+    period=bad-data expected="orders, stock: its own code" ;;
+  java-errors) # Microsoft's package is used as it comes
+    change stock/Program.cs "options.AzureMonitor.EnableTraceBasedLogsSampler = false;" ""
+    period=bad-data expected="orders, stock: its own code" ;;
   sampling) # each service decides by itself what it keeps
     change stock/Program.cs ".SetSampler(new ParentBasedSampler(new AlwaysOnSampler()))" ""
     period=busy expected="some of the kept orders have missing steps" ;;

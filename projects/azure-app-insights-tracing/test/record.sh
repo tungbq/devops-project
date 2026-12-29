@@ -8,12 +8,13 @@ periods=("$@")
 [ $# -gt 0 ] || periods=(calm database-locked bad-data payment-slow busy stock-down)
 cd "$(dirname "$0")"
 UID_GID=$(id -u):$(id -g)
-export DATA UID_GID COMPOSE_PROGRESS=quiet
+COMPOSE_PROFILES="tools,${COMPOSE_PROFILES:-}"
+export DATA UID_GID COMPOSE_PROFILES COMPOSE_PROGRESS=quiet
 
 cleanup() {
   status=$?
   [ "$status" = 0 ] || docker compose logs --tail 15 shop stock
-  docker compose --profile tools down -v --timeout 2
+  docker compose down -v --timeout 2
   exit "$status"
 }
 trap cleanup EXIT
@@ -24,7 +25,7 @@ payment_delay() { docker compose exec -T customers python -c "import urllib.requ
 
 echo "== Start the shop (Java), the stock service (.NET), PostgreSQL and a stand-in for Azure"
 for image in shop stock; do docker compose build -q "$image"; done
-docker compose --profile tools up -d --wait
+docker compose up -d --wait
 customers warm-up 4 10 tea,coffee # the first orders are always slow
 
 for period in "${periods[@]}"; do

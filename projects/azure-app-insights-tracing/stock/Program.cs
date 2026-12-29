@@ -5,10 +5,16 @@ using OpenTelemetry.Trace;
 var builder = WebApplication.CreateBuilder(args);
 
 // All the tracing code there is
-builder.Services.AddOpenTelemetry().UseMicrosoftOpenTelemetry(options => options.Exporters = ExportTarget.AzureMonitor);
+builder.Services.AddOpenTelemetry().UseMicrosoftOpenTelemetry(options =>
+{
+    options.Exporters = ExportTarget.AzureMonitor;
+    // Version 1.2.0 loses the errors of every request that comes from Java: github.com/Azure/azure-sdk-for-net/issues/65038
+    options.AzureMonitor.EnableTraceBasedLogsSampler = false;
+});
 builder.Services.ConfigureOpenTelemetryTracerProvider(tracing => tracing
     .AddNpgsql() // Microsoft's package does not see PostgreSQL by itself
     .SetSampler(new ParentBasedSampler(new AlwaysOnSampler()))); // keep a step only if the shop keeps the whole order
+builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning); // errors, but not four lines for every request
 
 var connections = new NpgsqlDataSourceBuilder(builder.Configuration["DATABASE"]);
 connections.ConfigureTracing(tracing => tracing.EnableFirstResponseEvent(false)); // one more item to pay for with every query
