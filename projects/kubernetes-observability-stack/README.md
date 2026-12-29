@@ -42,7 +42,7 @@ Reading about Prometheus and reading about Grafana separately doesn't tell you w
 ## 4-Write a fast custom alert and prove it fires
 
 - The chart ships a built-in `KubePodCrashLooping` alert, but its `for: 15m` is tuned for production noise reduction, not for watching it fire in a demo
-- [`manifests/demo-crashloop-alert.yaml`](./manifests/demo-crashloop-alert.yaml) defines the same underlying signal (`kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff"}`) with `for: 30s`
+- [`manifests/demo-crashloop-alert.yaml`](./manifests/demo-crashloop-alert.yaml) fires after more than one restart in 5 minutes, with `for: 30s`. It counts restarts (`kube_pod_container_status_restarts_total`), because Kubernetes shows the status `CrashLoopBackOff` only part of the time and an alert on it can miss the crash
 - Apply [`manifests/crashy-pod.yaml`](./manifests/crashy-pod.yaml) — a pod that deliberately exits 1 immediately, so Kubernetes puts it into `CrashLoopBackOff`
 - Poll `curl http://<prometheus-svc>:9090/api/v1/rules` and watch the alert's `state` field move `inactive` → `pending` → `firing`
 - Confirm it actually reached Alertmanager, not just Prometheus's internal state: `curl http://<alertmanager-svc>:9093/api/v2/alerts`

@@ -14,10 +14,12 @@ spec:
         - alert: DemoPodCrashLooping
           # The built-in KubePodCrashLooping alert (shipped with this same
           # chart) uses `for: 15m` — sane for real production noise
-          # reduction, far too slow for a demo. Same underlying signal
-          # (kube-state-metrics' CrashLoopBackOff waiting reason), a `for`
-          # short enough to actually watch fire.
-          expr: max_over_time(kube_pod_container_status_waiting_reason{namespace="default",reason="CrashLoopBackOff"}[2m]) >= 1
+          # reduction, far too slow for a demo. This one counts restarts
+          # instead of looking for the CrashLoopBackOff status: Kubernetes
+          # shows that status only part of the time, between restarts it can
+          # say "terminated", and the alert would miss it. The counter
+          # contains every restart.
+          expr: increase(kube_pod_container_status_restarts_total{namespace="default"}[5m]) > 1
           for: 30s
           labels:
             severity: warning
