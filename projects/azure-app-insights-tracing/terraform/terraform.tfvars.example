@@ -1,0 +1,3 @@
+subscription_id = "00000000-0000-0000-0000-000000000000"
+alert_email     = "you@example.com"
+entry_service   = "shop" # OTEL_SERVICE_NAME of the service where customers arrive

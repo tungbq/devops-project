@@ -22,6 +22,8 @@ CASE_STUDIES = {
     "azure-sentinel-detections": "verify-sentinel-detections.yml",
     "azure-service-bus-orders": "verify-service-bus-orders.yml",
     "azure-region-failover": "verify-region-failover.yml",
+    "azure-landing-zone": "verify-azure-landing-zone.yml",
+    "azure-app-insights-tracing": "verify-app-insights-tracing.yml",
 }
 
 ROW = re.compile(r"^\| (\d+)\s*\| (.+?)\s*\| \[.+?\]\((.+?)\)\s*\| (.+?)\s*\| (.+?)\s*\|$", re.M)

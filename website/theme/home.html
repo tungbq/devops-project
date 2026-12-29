@@ -47,31 +47,12 @@
                   "The demo tries to sneak in other images, and the cluster must refuse each one.",
                   "Kyverno, Cosign, Syft, Trivy") }}
         </div>
-        <h3 class="group">Move safely and keep running</h3>
+        <h3 class="group">Build</h3>
         <div class="cards">
-          {{ card("case-studies/azure-dotnet-container-apps/", "simple/dotnet", ".NET app to Azure",
-                  "Old Windows servers stay because nobody can prove the copy is complete. Here the move compares every row and has a way back.",
-                  "No page may fail during the move, and every confirmed order must arrive.",
-                  "Azure Container Apps, Azure SQL, Terraform, Azure DevOps") }}
-          {{ card("case-studies/azure-region-failover/", "material/map-marker-off", "Survive losing a region",
-                  "Many teams have a recovery plan that nobody has tried. Here the plan is a script, practised on every change.",
-                  "One of two regions is cut off while visitors read and write, and the loss is measured.",
-                  "Azure Front Door, Container Apps, PostgreSQL, Terraform") }}
-          {{ card("case-studies/azure-service-bus-orders/", "material/tray-full", "Never lose an order",
-                  "When the system behind a shop is down, orders disappear or are charged twice. Here every order waits safely in a queue.",
-                  "Workers are killed in the middle of their work, then every order is counted.",
-                  "Azure Service Bus, Container Apps, PostgreSQL, Terraform") }}
-          {{ card("case-studies/postgres-zero-downtime-migration/", "simple/postgresql", "Live PostgreSQL move",
-                  "Old database versions stop getting fixes, but an upgrade usually means hours offline and no way back.",
-                  "An app keeps writing during three switches, and every confirmed write must still be there.",
-                  "PostgreSQL, PgBouncer, Docker Compose") }}
-        </div>
-        <h3 class="group">Build and release</h3>
-        <div class="cards">
-          {{ card("case-studies/gitops-delivery-kubernetes/", "simple/argo", "GitOps delivery on Kubernetes",
-                  "Releases by hand leave no record and drift from the repository. Here every release is a pull request, and a rollback is a revert.",
-                  "Each change is deployed to a real cluster, then a manual edit must be undone automatically.",
-                  "Argo CD, Helm, GitHub Actions, Trivy") }}
+          {{ card("case-studies/azure-landing-zone/", "material/home-city", "Azure foundation",
+                  "The first app often reaches Azure with everybody as Owner and databases on public addresses. Here networks, access and rules come first.",
+                  "39 realistic mistakes are made one at a time, and the right check must catch each one.",
+                  "Azure, Terraform, Azure DevOps, Azure Policy") }}
           {{ card("case-studies/aws-ecs-fargate-terraform/", "simple/terraform", "AWS with Terraform",
                   "Infrastructure clicked together in a console cannot be reviewed or rebuilt. Here staging and production come from the same code.",
                   "Plans for both environments are tested and scanned for misconfigurations.",
@@ -80,6 +61,36 @@
                   "Many small products do not need Kubernetes. They need HTTPS, a private database and backups that really restore.",
                   "The test deletes the data on purpose and must get it back from the backup.",
                   "Docker Compose, Caddy, PostgreSQL") }}
+        </div>
+        <h3 class="group">Move and release safely</h3>
+        <div class="cards">
+          {{ card("case-studies/azure-dotnet-container-apps/", "simple/dotnet", ".NET app to Azure",
+                  "Old Windows servers stay because nobody can prove the copy is complete. Here the move compares every row and has a way back.",
+                  "No page may fail during the move, and every confirmed order must arrive.",
+                  "Azure Container Apps, Azure SQL, Terraform, Azure DevOps") }}
+          {{ card("case-studies/postgres-zero-downtime-migration/", "simple/postgresql", "Live PostgreSQL move",
+                  "Old database versions stop getting fixes, but an upgrade usually means hours offline and no way back.",
+                  "An app keeps writing during three switches, and every confirmed write must still be there.",
+                  "PostgreSQL, PgBouncer, Docker Compose") }}
+          {{ card("case-studies/gitops-delivery-kubernetes/", "simple/argo", "GitOps delivery on Kubernetes",
+                  "Releases by hand leave no record and drift from the repository. Here every release is a pull request, and a rollback is a revert.",
+                  "Each change is deployed to a real cluster, then a manual edit must be undone automatically.",
+                  "Argo CD, Helm, GitHub Actions, Trivy") }}
+        </div>
+        <h3 class="group">Keep running</h3>
+        <div class="cards">
+          {{ card("case-studies/azure-region-failover/", "material/map-marker-off", "Survive losing a region",
+                  "Many teams have a recovery plan that nobody has tried. Here the plan is a script, practised on every change.",
+                  "One of two regions is cut off while visitors read and write, and the loss is measured.",
+                  "Azure Front Door, Container Apps, PostgreSQL, Terraform") }}
+          {{ card("case-studies/azure-service-bus-orders/", "material/tray-full", "Never lose an order",
+                  "When the system behind a shop is down, orders disappear or are charged twice. Here every order waits safely in a queue.",
+                  "Workers are killed in the middle of their work, then every order is counted.",
+                  "Azure Service Bus, Container Apps, PostgreSQL, Terraform") }}
+          {{ card("case-studies/azure-app-insights-tracing/", "material/map-marker-path", "Find why orders fail",
+                  "When an order is slow, every team says it is not their system. Here one question names the service and the reason.",
+                  "Four real incidents are caused, and the answer must match what customers saw.",
+                  "Application Insights, OpenTelemetry, Java, .NET, KQL") }}
         </div>
       </div>
     </section>

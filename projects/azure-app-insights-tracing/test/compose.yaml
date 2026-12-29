@@ -1,0 +1,66 @@
+name: tracing
+
+x-telemetry: &telemetry
+  # Each app needs the address and its own name. The key is made up: the stand-in takes any
+  APPLICATIONINSIGHTS_CONNECTION_STRING: InstrumentationKey=00000000-0000-0000-0000-000000000001;IngestionEndpoint=http://azure:8080/;LiveEndpoint=http://azure:8080/
+  APPLICATIONINSIGHTS_STATSBEAT_DISABLED_ALL: "true" # no usage statistics to Microsoft
+
+services:
+  shop:
+    build: ${SHOP_DIR:-../shop}
+    environment:
+      <<: *telemetry
+      OTEL_SERVICE_NAME: shop
+      STOCK_URL: ${STOCK_URL:-http://stock:8080}
+      PAYMENTS_URL: http://payments:8080
+    healthcheck:
+      test: [CMD, bash, -c, "</dev/tcp/localhost/8080"] # a web request would fill the telemetry
+      interval: 2s
+      retries: 60
+    depends_on: [azure, stock, payments]
+
+  stock:
+    build: ${STOCK_DIR:-../stock}
+    environment:
+      <<: *telemetry
+      OTEL_SERVICE_NAME: ${STOCK_NAME-stock}
+      DATABASE: Host=database;Username=postgres;Password=test;Database=stock;GSS Encryption Mode=Disable
+    depends_on:
+      azure: { condition: service_started }
+      database: { condition: service_healthy }
+
+  database:
+    image: postgres:18-alpine
+    environment: { POSTGRES_PASSWORD: test, POSTGRES_DB: stock }
+    volumes: ["./stock.sql:/docker-entrypoint-initdb.d/stock.sql:ro"]
+    healthcheck:
+      test: [CMD, pg_isready, -h, localhost, -U, postgres, -d, stock]
+      interval: 1s
+      retries: 60
+
+  payments: &python
+    image: python:3.14-slim
+    command: [python, -u, /test/stand_ins.py, payments]
+    volumes: [".:/test:ro", "${DATA:?}:/data"]
+    user: ${UID_GID:?}
+    init: true
+
+  azure:
+    <<: *python
+    command: [python, -u, /test/stand_ins.py, azure]
+
+  gateway: # only for test/without.sh: a proxy that drops the header which connects the two services
+    image: nginx:1.29-alpine
+    profiles: [gateway]
+    volumes: ["./gateway.conf:/etc/nginx/conf.d/default.conf:ro"]
+    depends_on: [stock]
+
+  customers:
+    <<: *python
+    profiles: [tools]
+    working_dir: /test
+    command: [sleep, infinity]
+
+networks:
+  default:
+    internal: true # nothing can leave, so everything the agents send ends up in the stand-in

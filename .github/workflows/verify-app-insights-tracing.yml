@@ -1,0 +1,66 @@
+name: Verify Application Insights tracing
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - projects/azure-app-insights-tracing/**
+      - .github/workflows/verify-app-insights-tracing.yml
+  pull_request:
+    paths:
+      - projects/azure-app-insights-tracing/**
+      - .github/workflows/verify-app-insights-tracing.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/azure-app-insights-tracing
+
+env:
+  TRIVY: aquasec/trivy@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969 # 0.74.0, pinned by digest
+
+jobs:
+  incidents:
+    name: Cause incidents and find the reason
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: mkdir data && ./test/record.sh data
+      - run: ./test/check.sh data
+
+  mistakes:
+    name: "Notice the mistake: ${{ matrix.mistake }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mistake: [gateway, database, java-errors, sampling, privacy]
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./test/without.sh ${{ matrix.mistake }}
+
+  infrastructure:
+    name: Infrastructure and scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+      - name: Format, validate and test (no Azure account needed)
+        working-directory: projects/azure-app-insights-tracing/terraform
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false
+          terraform validate
+          terraform test
+      - name: Check the scripts
+        run: shellcheck test/*.sh
+      - name: Pull the scanner
+        run: for _ in 1 2 3 4; do docker pull -q "$TRIVY" && exit 0; sleep 10; done; exit 1
+      - name: Scan the infrastructure and the Dockerfiles
+        run: docker run --rm -v "$PWD:/src:ro" "$TRIVY" config --severity HIGH,CRITICAL --exit-code 1 /src
