@@ -1,0 +1,24 @@
+{
+  "name": "lz",
+  "location": "southeastasia",
+  "platform": "00000000-0000-0000-0000-00000000000a",
+  "workload": "00000000-0000-0000-0000-00000000000b",
+  "policies": ["allowed-group-regions", "allowed-regions", "no-public-ip", "no-public-storage", "no-public-vault", "tag-environment", "tag-project"],
+  "pipeline": { "plan": "11111111-0000-0000-0000-000000000001", "apply": "11111111-0000-0000-0000-000000000002" },
+  "hub_group": "rg-lz-hub",
+  "key_vault_dns_zone": "privatelink.vaultcore.azure.net",
+  "firewall_in_use": false,
+  "spokes": {
+    "app": {
+      "team_group": "rg-lz-app",
+      "network_group": "rg-lz-app-network",
+      "network_name": "vnet-lz-app",
+      "network_id": "/subscriptions/00000000-0000-0000-0000-00000000000b/resourceGroups/rg-lz-app-network/providers/Microsoft.Network/virtualNetworks/vnet-lz-app",
+      "workload_subnet_id": "/subscriptions/00000000-0000-0000-0000-00000000000b/resourceGroups/rg-lz-app-network/providers/Microsoft.Network/virtualNetworks/vnet-lz-app/subnets/workload",
+      "key_vault_name": "kv-lz-app-abc12",
+      "key_vault_id": "/subscriptions/00000000-0000-0000-0000-00000000000b/resourceGroups/rg-lz-app/providers/Microsoft.KeyVault/vaults/kv-lz-app-abc12",
+      "private_endpoint_id": "/subscriptions/00000000-0000-0000-0000-00000000000b/resourceGroups/rg-lz-app-network/providers/Microsoft.Network/privateEndpoints/pe-lz-app-vault",
+      "app_principal_id": "11111111-0000-0000-0000-000000000003"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+key vault open to the internet|terraform/network|terraform/spoke/vault.tf|s/(public_network_access_enabled = )false/\1true/|a key vault must not be reachable from the internet
+key vault with its own access list|terraform/network|terraform/spoke/vault.tf|s/(rbac_authorization_enabled    = )true/\1false/|access to secrets must go through Azure roles, not through a separate list
+spoke not linked to the DNS zone|terraform/network|terraform/spoke/vault.tf|s/(virtual_network_id  = ).*/\1var.hub.network_id/|every spoke must be linked to the DNS zone
+private endpoint without a DNS entry|terraform/network|terraform/spoke/vault.tf|/private_dns_zone_group \{/,/^  \}/d|the private endpoint must write its address into the zone
+network rules skip private endpoints|terraform/network|terraform/spoke/network.tf|/private_endpoint_network_policies/d|network rules must apply to private endpoints
+route to the internet|terraform/network|terraform/spoke/network.tf|s/"None" : /"Internet" : /|traffic to the internet must be dropped
+hidden way out of a subnet|terraform/network|terraform/spoke/network.tf|0,/default_outbound_access_enabled/s/(default_outbound_access_enabled = )false/\1true/|Azure's hidden way out must be closed in every subnet
+subnet without the route table|terraform/network|terraform/spoke/network.tf|/route_table_association/,/^}/s/workload = [^,]*, //|every subnet needs the route table and network rules
+final deny rule missing|terraform/network|terraform/spoke/firewall-rules.tf|/no-other-way +=/d|what no rule allows must be denied
+rule that uses the tag VirtualNetwork|terraform/network|terraform/spoke/firewall-rules.tf|s/(way_out = .* \? )\[var.address_space, var.hub.address_space\]/\1["VirtualNetwork"]/|allowed traffic must name our own address ranges, never a tag or the internet
+peering that leads nowhere|terraform/network|terraform/spoke/network.tf|s/(remote_virtual_network_id = )azurerm_virtual_network.main.id/\1var.hub.network_id/|the hub must lead back to every spoke
+storage policy that only reports|terraform/governance|terraform/policies.tf|/no-public-storage = \{/,/\}$/s/\{ effect = "Deny" \}/{}/|the policies must deny, not just report
+policies switched to test mode|terraform/governance|terraform/policies.tf|s/^( *)(name +)= each.value.name$/\1\2= each.value.name\n\1enforce = false/|all policies must be enforced
+exception for every policy|terraform/governance|terraform/policies.tf|s/lookup\(local.exceptions, each.value.name, \[\]\)/[var.state_resource_group_id]/|the state storage must be the only exception
+role for a person|terraform/governance|terraform/access.tf|0,/"Group"/s/"Group"/"User"/|people must get their roles through a group
+team is Contributor everywhere|terraform/governance|terraform/spoke/access.tf|s/(scope += )azurerm_resource_group.team.id/\1"\/subscriptions\/00000000-0000-0000-0000-00000000000a"/|a team must not have rights on the whole subscription
+role the pipeline cannot assign|terraform/governance|terraform/spoke/access.tf|s/"Key Vault Secrets Officer"/"Key Vault Administrator"/|every role must be in roles.json, or the pipeline cannot assign it
+nobody logs who reads secrets|terraform/governance|terraform/spoke/vault.tf|s/category_group = "audit"/category = "AzurePolicyEvaluationDetails"/|every key vault must log who read what
+log limit removed|terraform/governance|terraform/variables.tf|s/= 0.16/= -1/|the default must stay inside the free 5 GB a month
+budget that warns too late|terraform/governance|terraform/logs.tf|s/"Forecasted"/"Actual"/|the budget must send an email, also before the money is spent
+Owner for the pipeline|bootstrap/azure|bootstrap/identities.tf|s/\["Contributor", /["Owner", /|no pipeline identity may get a role that can assign any role
+pipeline may assign any role|bootstrap/azure|bootstrap/identities.tf|/^ +condition +=/d|the right to assign roles must be limited by a condition
+Owner in the list of allowed roles|bootstrap/azure|terraform/roles.json|s/^\{/{\n  "Owner": "8e3af657-a8ff-443c-a75c-2fe8c4bcb635",/|the pipeline must not be able to create an Owner, or give a role to a person
+pull requests can change Azure|bootstrap/azure|bootstrap/identities.tf|s/(plan += )\["Reader"\]/\1["Contributor"]/|the plan identity runs code from pull requests, so it may only read
+storage keys for the state|bootstrap/azure|bootstrap/state.tf|s/(shared_access_key_enabled += )false/\1true/|the state must only open with a Microsoft Entra sign-in
+state settings not locked|bootstrap/azure|bootstrap/state.tf|s/"ReadOnly"/"CanNotDelete"/|the pipeline must not be able to switch the storage keys on
+stored secret instead of federation|bootstrap/delivery|bootstrap/deployment-gates.tf|s/"WorkloadIdentityFederation"/"ServicePrincipal"/|the pipeline must sign in without a stored secret
+approval removed|bootstrap/delivery|bootstrap/deployment-gates.tf|s/^(resource "azuredevops_check_approval" "azure" \{)/\1\n  count = 0/|every change to Azure needs an approval
+people approve their own change|bootstrap/delivery|bootstrap/deployment-gates.tf|s/(requester_can_approve = ).*/\1true/|nobody may approve their own change
+any branch can change Azure|bootstrap/delivery|bootstrap/deployment-gates.tf|s/(allowed_branches +=) .*/\1 "*"/|only main may reach the connection that can change Azure
+every pipeline can change Azure|bootstrap/delivery|bootstrap/deployment-gates.tf|s/(drift-plans +=.*connection = )"plan"/\1"apply"/|only the deploy pipeline may use the connection that can change Azure
+review without a second person|bootstrap/delivery|bootstrap/branch-policies.tf|s/(submitter_can_vote +=) .*/\1 true/|somebody else must review the final version of a change
+failed checks do not block|bootstrap/delivery|bootstrap/branch-policies.tf|/build_validation/,/^}/s/(blocking +=) true/\1 false/|every branch policy must be on, and must block
+apply without the environment|bootstrap/delivery|azure-pipelines.yml|/environment: landing-zone/d|the stage Apply must use the environment with the approval
+pull requests are applied|bootstrap/delivery|azure-pipelines.yml|s/(condition: and\(succeeded\(\), )eq\(variables\['Build.SourceBranch'\], 'refs\/heads\/main'\), /\1/|a pull request must never apply
+plan made with the powerful identity|bootstrap/delivery|azure-pipelines.yml|s/(command: plan, connection: landing-zone-)plan/\1apply/|only the stage Apply may use the connection that can change Azure
+apply makes a new plan|pipeline|pipeline/run.sh|s/apply -input=false tfplan/apply -input=false -auto-approve/|not exactly the approved plan was applied
+drift is ignored|pipeline|pipeline/run.sh|/^  drift\)/,/;;/s/exit 1/exit 0/|drift was not reported
+state deleted before it is needed|pipeline|remove.sh|/^ +mv bootstrap/d|bootstrap would delete the storage account that holds its own state

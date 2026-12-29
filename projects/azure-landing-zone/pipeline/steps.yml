@@ -1,0 +1,24 @@
+# One step of pipeline/run.sh, signed in to Azure through a service connection
+parameters:
+  - name: command
+    type: string
+  - name: connection
+    type: string
+
+steps:
+  - script: ./pipeline/run.sh install
+    displayName: Install Terraform
+  - task: AzureCLI@2
+    name: terraform
+    displayName: ${{ parameters.command }}
+    inputs:
+      azureSubscription: ${{ parameters.connection }}
+      addSpnToEnvironment: true
+      scriptType: bash
+      scriptLocation: scriptPath
+      scriptPath: pipeline/run.sh
+      arguments: ${{ parameters.command }}
+    env:
+      SYSTEM_ACCESSTOKEN: $(System.AccessToken) # proves which pipeline this is, valid for this run only
+      SYSTEM_OIDCREQUESTURI: $(System.OidcRequestUri)
+      PLAN_FOLDER: $(Pipeline.Workspace)/plan
