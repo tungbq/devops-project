@@ -1,0 +1,19 @@
+# Every night: does Azure still look like main? The run fails if not.
+trigger: none
+pr: none
+
+schedules:
+  - cron: "0 20 * * *" # UTC
+    displayName: Every night
+    branches:
+      include: [main]
+    always: "true" # also when the code did not change, that is the point
+
+pool:
+  vmImage: ubuntu-24.04
+
+jobs:
+  - job: drift
+    steps:
+      - template: pipeline/steps.yml
+        parameters: { command: drift, connection: landing-zone-plan }

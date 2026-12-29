@@ -1,0 +1,55 @@
+# A pull request is checked and planned. After the merge, a person reads the plan and approves it,
+# and exactly that plan is applied. Bootstrap creates this pipeline, its connections and the approval.
+trigger:
+  branches:
+    include: [main]
+pr: none # the branch policy starts it, so it cannot be skipped
+
+pool:
+  vmImage: ubuntu-24.04
+
+stages:
+  - stage: Check
+    jobs:
+      - job: check
+        steps:
+          - script: ./pipeline/run.sh install
+            displayName: Install Terraform
+          - script: ./pipeline/run.sh check
+            displayName: Format, validate and test (no access to Azure)
+
+  - stage: Plan
+    dependsOn: Check
+    jobs:
+      - job: plan
+        steps:
+          - template: pipeline/steps.yml
+            parameters: { command: plan, connection: landing-zone-plan }
+          - publish: $(Pipeline.Workspace)/plan
+            artifact: plan
+            displayName: Keep the plan
+
+  - stage: Apply
+    dependsOn: Plan
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'), eq(dependencies.Plan.outputs['plan.terraform.changes'], 'true'))
+    jobs:
+      - deployment: apply
+        environment: landing-zone # waits here for the approval
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                - download: current
+                  artifact: plan
+                - template: pipeline/steps.yml
+                  parameters: { command: apply, connection: landing-zone-apply }
+
+  - stage: Verify
+    dependsOn: [Plan, Apply]
+    condition: and(eq(dependencies.Plan.result, 'Succeeded'), in(dependencies.Apply.result, 'Succeeded', 'Skipped'), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - job: verify
+        steps:
+          - template: pipeline/steps.yml
+            parameters: { command: verify, connection: landing-zone-plan }

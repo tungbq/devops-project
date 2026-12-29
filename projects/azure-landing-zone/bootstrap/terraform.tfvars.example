@@ -1,0 +1,8 @@
+platform_subscription_id = "00000000-0000-0000-0000-000000000000"
+azure_devops_url         = "https://dev.azure.com/example"
+alert_email              = "team@example.com"
+approvers                = ["reviewer@example.com"]
+
+# allow_self_approval    = true                                   # only when you try this alone
+# workload_subscription_id = "11111111-1111-1111-1111-111111111111" # a second subscription for the spokes
+# use_management_groups    = true                                   # needs rights on the whole tenant

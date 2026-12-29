@@ -1,0 +1,8 @@
+{
+  "Reader": "acdd72a7-3385-48ef-bd42-f606fba81ae7",
+  "Contributor": "b24988ac-6180-42a0-ab88-20f7382dd24c",
+  "Security Reader": "39bc4728-0917-49c7-9d2c-d95423bc2eb4",
+  "Log Analytics Reader": "73c42c96-874c-492b-b04d-ab87d138a893",
+  "Key Vault Secrets Officer": "b86a8fe4-44ce-4948-aee5-eccb2c155cd7",
+  "Key Vault Secrets User": "4633458b-17de-408a-b874-0445c86b69e6"
+}
