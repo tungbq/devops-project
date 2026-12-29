@@ -5,10 +5,14 @@ on:
     branches: ['main']
     paths:
       - 'projects/dockerize-python-application/**'
+      - '.github/workflows/verify-docker-image.yml'
   pull_request:
     branches: ['main']
     paths:
       - 'projects/dockerize-python-application/**'
+      - '.github/workflows/verify-docker-image.yml'
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest

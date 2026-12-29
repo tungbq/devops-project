@@ -5,10 +5,14 @@ on:
     branches: ['main']
     paths:
       - 'projects/nginx-static-website-local/**'
+      - '.github/workflows/verify-nginx-static-website-local.yml'
   pull_request:
     branches: ['main']
     paths:
       - 'projects/nginx-static-website-local/**'
+      - '.github/workflows/verify-nginx-static-website-local.yml'
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest

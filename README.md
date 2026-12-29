@@ -78,8 +78,6 @@ This is the **third** repo of my DevOps trio repositories: [**tungbq/devops-basi
 
 ### Explore our upcoming projects by visiting [this link](https://github.com/tungbq/devops-project/issues?q=is%3Aissue+is%3Aopen+label%3Aproject) ⏩
 
-> Note: issues [#63](https://github.com/tungbq/devops-project/issues/63) and [#88](https://github.com/tungbq/devops-project/issues/88) look like stale duplicates of already-completed projects 08 and 09, and issue [#65](https://github.com/tungbq/devops-project/issues/65) looks like a duplicate of #14 — worth a maintainer pass to close/merge before someone picks them up.
-
 ## Contributing
 
 - If you find this repository helpful, kindly consider showing your appreciation by giving it a star ⭐ Thanks! 💖

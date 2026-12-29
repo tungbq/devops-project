@@ -107,21 +107,21 @@ kubectl apply -f "$MANIFESTS_DIR/demo-crashloop-alert.yaml"
 kubectl apply -f "$MANIFESTS_DIR/crashy-pod.yaml"
 
 echo ""
-echo "Waiting for the pod to actually reach CrashLoopBackOff (kubelet's restart"
-echo "backoff needs a few real cycles — isolating this from the alert-polling"
-echo "step below means a failure here vs. a failure there mean different things)"
+echo "Waiting until the pod has crashed and restarted twice (isolating this from"
+echo "the alert-polling step below means a failure here vs. a failure there mean"
+echo "different things)"
 crash_confirmed=false
 for i in $(seq 1 18); do
-  reason=$(kubectl get pod crashy -o jsonpath='{.status.containerStatuses[0].state.waiting.reason}' 2>/dev/null || echo "")
-  echo "check $i: waiting.reason=${reason:-<none yet>}"
-  if [ "$reason" = "CrashLoopBackOff" ]; then
+  restarts=$(kubectl get pod crashy -o jsonpath='{.status.containerStatuses[0].restartCount}' 2>/dev/null || echo "")
+  echo "check $i: restarts=${restarts:-<none yet>}"
+  if [ "${restarts:-0}" -ge 2 ]; then
     crash_confirmed=true
     break
   fi
   sleep 10
 done
 if [ "$crash_confirmed" != true ]; then
-  echo "ERROR: crashy never reached CrashLoopBackOff — this is a cluster/scheduling" >&2
+  echo "ERROR: crashy did not restart twice — this is a cluster/scheduling" >&2
   echo "issue, not an alerting-pipeline issue. Pod status:" >&2
   kubectl describe pod crashy >&2
   exit 1

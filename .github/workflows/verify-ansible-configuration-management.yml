@@ -5,10 +5,14 @@ on:
     branches: ['main']
     paths:
       - 'projects/ansible-configuration-management/**'
+      - '.github/workflows/verify-ansible-configuration-management.yml'
   pull_request:
     branches: ['main']
     paths:
       - 'projects/ansible-configuration-management/**'
+      - '.github/workflows/verify-ansible-configuration-management.yml'
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -20,8 +24,8 @@ jobs:
           python-version: '3.x'
       - name: Install Ansible and the Docker connection collection
         run: |
-          pip install ansible-core
-          ansible-galaxy collection install community.docker
+          # The full package already contains the community.docker collection
+          pip install ansible
       - name: Run the demo (configures 2 containers, then proves idempotency)
         run: |
           cd projects/ansible-configuration-management

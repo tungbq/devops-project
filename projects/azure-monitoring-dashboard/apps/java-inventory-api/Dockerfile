@@ -13,14 +13,11 @@ RUN mvn -q -B package -DskipTests
 # different, both-valid pattern per ecosystem, see README). Downloaded here
 # in the build stage (which already has curl via the Maven base image) and
 # copied into the runtime stage below, so the final image doesn't need curl
-# at all. The release asset name is versioned
-# (applicationinsights-agent-X.Y.Z.jar), so a plain `ADD <url>` can't target
-# it without hardcoding a version that goes stale — resolve the actual
-# latest asset via the GitHub API instead.
-RUN curl -fsSL "https://api.github.com/repos/microsoft/ApplicationInsights-Java/releases/latest" \
-    | grep -o '"browser_download_url": *"[^"]*applicationinsights-agent-[^"]*\.jar"' \
-    | grep -o 'https://[^"]*' \
-    | xargs curl -fsSL -o /src/applicationinsights-agent.jar
+# at all. The version is fixed, so the same source always gives the same
+# image. Asking for "latest" also failed whenever GitHub's API was busy.
+ARG AGENT_VERSION=3.7.11
+RUN curl --retry 5 --retry-all-errors -fsSL -o /src/applicationinsights-agent.jar \
+    "https://github.com/microsoft/ApplicationInsights-Java/releases/download/${AGENT_VERSION}/applicationinsights-agent-${AGENT_VERSION}.jar"
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app

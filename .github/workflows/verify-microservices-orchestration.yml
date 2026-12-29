@@ -5,10 +5,14 @@ on:
     branches: ['main']
     paths:
       - 'projects/microservices-orchestration/**'
+      - '.github/workflows/verify-microservices-orchestration.yml'
   pull_request:
     branches: ['main']
     paths:
       - 'projects/microservices-orchestration/**'
+      - '.github/workflows/verify-microservices-orchestration.yml'
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest

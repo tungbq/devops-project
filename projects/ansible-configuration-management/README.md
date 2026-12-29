@@ -25,8 +25,7 @@ This project uses Ansible to automate the configuration of multiple "servers" (c
 
 ## 1-Install Ansible
 
-- `python3 -m pip install ansible-core`
-- Then install the Docker connection plugin's collection: `ansible-galaxy collection install community.docker`
+- `python3 -m pip install ansible` (the full package, it already contains the `community.docker` collection for the Docker connection)
 - Verify: `ansible --version`
 
 ## 2-Spin up the demo target hosts

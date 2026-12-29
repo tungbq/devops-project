@@ -5,10 +5,14 @@ on:
     branches: ['main']
     paths:
       - 'projects/kubernetes-blue-green-deployment/**'
+      - '.github/workflows/verify-kubernetes-blue-green-deployment.yml'
   pull_request:
     branches: ['main']
     paths:
       - 'projects/kubernetes-blue-green-deployment/**'
+      - '.github/workflows/verify-kubernetes-blue-green-deployment.yml'
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
