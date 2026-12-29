@@ -25,7 +25,8 @@ jobs:
       - name: Install Ansible and the Docker connection collection
         run: |
           pip install ansible-core
-          ansible-galaxy collection install community.docker
+          # The download site is sometimes busy
+          for try in 1 2 3 4 5; do ansible-galaxy collection install community.docker && break; [ "$try" = 5 ] && exit 1; sleep 20; done
       - name: Run the demo (configures 2 containers, then proves idempotency)
         run: |
           cd projects/ansible-configuration-management
