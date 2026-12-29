@@ -26,8 +26,8 @@ This project aims to develop a Node.js application with CI/CD integration.
 
 ### 1.3-Verify Installation
 
-- Execute `curl localhost:3001` in your terminal
-- Alternatively, open [http://localhost:3001/](http://localhost:3001/) in your browser
+- Execute `curl localhost:3001/health` in your terminal
+- Alternatively, open [http://localhost:3001/health](http://localhost:3001/health) in your browser
 
 ## 2-Continuous Integration (CI) Pipeline Setup
 

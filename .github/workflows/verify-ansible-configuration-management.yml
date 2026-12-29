@@ -5,10 +5,14 @@ on:
     branches: ['main']
     paths:
       - 'projects/ansible-configuration-management/**'
+      - '.github/workflows/verify-ansible-configuration-management.yml'
   pull_request:
     branches: ['main']
     paths:
       - 'projects/ansible-configuration-management/**'
+      - '.github/workflows/verify-ansible-configuration-management.yml'
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest

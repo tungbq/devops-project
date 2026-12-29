@@ -10,10 +10,14 @@ on:
     branches: ['main']
     paths:
       - 'projects/azure-monitoring-dashboard/**'
+      - '.github/workflows/verify-azure-monitoring-dashboard.yml'
   pull_request:
     branches: ['main']
     paths:
       - 'projects/azure-monitoring-dashboard/**'
+      - '.github/workflows/verify-azure-monitoring-dashboard.yml'
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest

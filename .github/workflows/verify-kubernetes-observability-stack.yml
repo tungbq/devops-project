@@ -5,10 +5,14 @@ on:
     branches: ['main']
     paths:
       - 'projects/kubernetes-observability-stack/**'
+      - '.github/workflows/verify-kubernetes-observability-stack.yml'
   pull_request:
     branches: ['main']
     paths:
       - 'projects/kubernetes-observability-stack/**'
+      - '.github/workflows/verify-kubernetes-observability-stack.yml'
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest

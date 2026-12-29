@@ -21,6 +21,7 @@ on:
       - "projects/cicd-best-practices-container-apps/**"
       - ".github/workflows/verify-cicd-best-practices-container-apps.yml"
   workflow_call: {}
+  workflow_dispatch:
 
 permissions:
   contents: read

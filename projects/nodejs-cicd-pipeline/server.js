@@ -13,6 +13,11 @@ const pool = new Pool({
 	port: process.env.PGPORT || 5432,
 });
 
+// Tells whether the server runs, without needing the database
+app.get('/health', (req, res) => {
+	res.json({ status: 'ok' });
+});
+
 // Define API routes
 app.get('/api/tasks', async (req, res) => {
 	try {
